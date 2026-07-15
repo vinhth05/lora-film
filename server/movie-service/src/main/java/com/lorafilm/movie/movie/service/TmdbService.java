@@ -84,7 +84,7 @@ public class TmdbService {
             List<String> genrePublicIds = new ArrayList<>();
             for (TmdbGenreDto tmdbGenre : tmdbMovie.getGenres()) {
                 String slug = generateSlug(tmdbGenre.getName());
-                Optional<Genre> existingGenre = genreRepository.findBySlugAndDeletedAtIsNull(slug);
+                Optional<Genre> existingGenre = genreRepository.findByActiveSlug(slug);
                 
                 if (existingGenre.isPresent()) {
                     genrePublicIds.add(existingGenre.get().getPublicId());

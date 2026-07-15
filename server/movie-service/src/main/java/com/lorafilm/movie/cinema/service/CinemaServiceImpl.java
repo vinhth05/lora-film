@@ -116,7 +116,7 @@ public class CinemaServiceImpl implements CinemaService {
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public CinemaDetailDto getCinemaByIdentifier(String identifier) {
         Cinema cinema = cinemaRepository.findByPublicIdAndDeletedAtIsNull(identifier)
-                .orElseGet(() -> cinemaRepository.findByActiveSlugAndDeletedAtIsNull(identifier)
+                .orElseGet(() -> cinemaRepository.findByActiveSlug(identifier)
                         .orElseThrow(() -> new ResourceNotFoundException("Cinema not found")));
 
         if (cinema.getStatus() != CinemaStatus.ACTIVE) {
@@ -148,7 +148,7 @@ public class CinemaServiceImpl implements CinemaService {
 
         // Generate and check unique slug
         String slug = com.lorafilm.movie.cinema.util.SlugUtils.toSlug(request.getName());
-        if (cinemaRepository.existsBySlugAndDeletedAtIsNull(slug)) {
+        if (cinemaRepository.existsByActiveSlug(slug)) {
             throw new BusinessException(ErrorCode.VALIDATION_ERROR, "Cinema slug already exists");
         }
 
@@ -197,7 +197,7 @@ public class CinemaServiceImpl implements CinemaService {
 
         // Generate and check unique slug
         String slug = com.lorafilm.movie.cinema.util.SlugUtils.toSlug(request.getName());
-        if (cinemaRepository.existsBySlugAndPublicIdNotAndDeletedAtIsNull(slug, publicId)) {
+        if (cinemaRepository.existsByActiveSlugAndPublicIdNot(slug, publicId)) {
             throw new BusinessException(ErrorCode.VALIDATION_ERROR, "Cinema slug already exists");
         }
 

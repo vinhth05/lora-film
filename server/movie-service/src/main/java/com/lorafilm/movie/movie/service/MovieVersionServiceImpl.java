@@ -109,7 +109,7 @@ public class MovieVersionServiceImpl implements MovieVersionService {
     public List<MovieVersionResponse> getActiveVersionsByMovie(String moviePublicIdOrSlug) {
         Optional<Movie> movieOpt = movieRepository.findByPublicIdAndDeletedAtIsNull(moviePublicIdOrSlug);
         if (movieOpt.isEmpty()) {
-            movieOpt = movieRepository.findBySlugAndDeletedAtIsNull(moviePublicIdOrSlug);
+            movieOpt = movieRepository.findByActiveSlug(moviePublicIdOrSlug);
         }
         Movie movie = movieOpt.orElseThrow(() -> new BusinessException(ErrorCode.MOVIE_NOT_FOUND, ErrorCode.MOVIE_NOT_FOUND.getMessage()));
 

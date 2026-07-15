@@ -62,7 +62,7 @@ public class TmdbServiceTest {
 
         Genre existingGenre = new Genre();
         existingGenre.setPublicId("public-genre-id");
-        when(genreRepository.findBySlugAndDeletedAtIsNull(anyString())).thenReturn(Optional.of(existingGenre));
+        when(genreRepository.findByActiveSlug(anyString())).thenReturn(Optional.of(existingGenre));
 
         tmdbService.approveTmdbMovie(1);
 

@@ -40,7 +40,7 @@ public class AdminGenreService {
     @Transactional
     public GenreResponse createGenre(GenreRequest request) {
         String baseSlug = generateSlug(request.getName());
-        if (genreRepository.existsBySlugAndDeletedAtIsNull(baseSlug)) {
+        if (genreRepository.existsByActiveSlug(baseSlug)) {
             throw new BusinessException(ErrorCode.GENRE_DUPLICATED, "Genre already exists.", null);
         }
 
@@ -62,7 +62,7 @@ public class AdminGenreService {
                 .orElseThrow(() -> new BusinessException(ErrorCode.RESOURCE_NOT_FOUND, "Genre not found", null));
         
         String newSlug = generateSlug(request.getName());
-        if (!newSlug.equals(genre.getSlug()) && genreRepository.existsBySlugAndDeletedAtIsNull(newSlug)) {
+        if (!newSlug.equals(genre.getSlug()) && genreRepository.existsByActiveSlug(newSlug)) {
             throw new BusinessException(ErrorCode.GENRE_DUPLICATED, "Genre already exists.", null);
         }
 

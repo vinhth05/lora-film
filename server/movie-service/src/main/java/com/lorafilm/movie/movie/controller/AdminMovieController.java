@@ -37,7 +37,7 @@ public class AdminMovieController {
 
     @PutMapping("/{publicId}")
     public ApiResponse<MovieDto> updateMovie(
-            @PathVariable String publicId, 
+            @PathVariable String publicId,
             @Valid @RequestBody MovieRequest request) {
         return ApiResponse.ok(adminMovieService.updateMovie(publicId, request));
     }
@@ -106,13 +106,13 @@ public class AdminMovieController {
             @RequestParam(required = false) String status,
             @RequestParam(required = false) @Min(1) Long genreId,
             @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String city,
             @RequestParam(required = false) @Min(1) Long cinemaId,
             @RequestParam(required = false) java.time.LocalDate date,
+
             @RequestParam(defaultValue = "0") @Min(0) int page,
             @RequestParam(defaultValue = "10") @Min(1) @Max(100) int size,
             @RequestParam(defaultValue = "releaseDate,desc") String sort) {
-        return ResponseEntity.ok(ApiResponse.ok(movieService.getMovies(status, genreId, keyword, city, cinemaId, date, page, size, sort)));
+        return ResponseEntity.ok(ApiResponse.ok(movieService.getMovies(status, genreId, keyword, cinemaId, date, page, size, sort)));
     }
 
     @GetMapping("/{publicId}")

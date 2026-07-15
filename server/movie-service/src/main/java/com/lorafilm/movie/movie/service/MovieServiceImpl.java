@@ -65,7 +65,7 @@ public class MovieServiceImpl implements MovieService {
     }
 
     @Override
-    public PageResponse<MovieDto> getMovies(String status, Long genreId, String keyword, String city, Long cinemaId, java.time.LocalDate date, int page, int size, String sort) {
+    public PageResponse<MovieDto> getMovies(String status, Long genreId, String keyword, Long cinemaId, java.time.LocalDate date, int page, int size, String sort) {
         Specification<Movie> spec = Specification.where(MovieSpecification.isNotDeleted());
 
         if (status != null && !status.isEmpty()) {
@@ -87,10 +87,6 @@ public class MovieServiceImpl implements MovieService {
             spec = spec.and(MovieSpecification.hasKeyword(keyword));
         }
 
-        if (city != null && !city.isEmpty()) {
-            spec = spec.and(MovieSpecification.hasShowtimeInCity(city));
-        }
-
         if (cinemaId != null) {
             spec = spec.and(MovieSpecification.hasShowtimeInCinema(cinemaId));
         }
@@ -99,13 +95,13 @@ public class MovieServiceImpl implements MovieService {
             spec = spec.and(MovieSpecification.hasShowtimeOnDate(date));
         }
 
+
         Sort sorting = Sort.unsorted();
         if (sort != null && !sort.isEmpty()) {
             String[] sortParams = sort.split(",");
             if (sortParams.length >= 2) {
-                sorting = sortParams[1].equalsIgnoreCase("desc") ? 
-                        Sort.by(sortParams[0]).descending() : 
-                        Sort.by(sortParams[0]).ascending();
+                sorting = sortParams[1].equalsIgnoreCase("desc") ? Sort.by(sortParams[0]).descending()
+                        : Sort.by(sortParams[0]).ascending();
             } else {
                 sorting = Sort.by(sortParams[0]).ascending();
             }
@@ -120,20 +116,20 @@ public class MovieServiceImpl implements MovieService {
                 .collect(Collectors.toList());
 
         List<MovieGenre> allGenres = movieIds.isEmpty() ? List.of() : movieGenreRepository.findByMovieIdIn(movieIds);
-        List<MovieMedia> allPrimaryPosters = movieIds.isEmpty() ? List.of() : movieMediaRepository.findByMovieIdInAndMediaTypeAndIsPrimaryTrueAndStatusAndDeletedAtIsNull(movieIds, MovieMediaType.POSTER, ActiveStatus.ACTIVE);
+        List<MovieMedia> allPrimaryPosters = movieIds.isEmpty() ? List.of()
+                : movieMediaRepository.findByMovieIdInAndMediaTypeAndIsPrimaryTrueAndStatusAndDeletedAtIsNull(movieIds,
+                        MovieMediaType.POSTER, ActiveStatus.ACTIVE);
 
         Map<Long, List<String>> genresMap = allGenres.stream()
                 .collect(Collectors.groupingBy(
                         mg -> mg.getMovie().getId(),
-                        Collectors.mapping(mg -> mg.getGenre().getName(), Collectors.toList())
-                ));
+                        Collectors.mapping(mg -> mg.getGenre().getName(), Collectors.toList())));
 
         Map<Long, String> postersMap = allPrimaryPosters.stream()
                 .collect(Collectors.toMap(
                         mm -> mm.getMovie().getId(),
                         MovieMedia::getUrl,
-                        (url1, url2) -> url1
-                ));
+                        (url1, url2) -> url1));
 
         List<MovieDto> movieDtos = moviePage.getContent().stream().map(movie -> {
             List<String> genres = genresMap.getOrDefault(movie.getId(), List.of());
@@ -155,7 +151,7 @@ public class MovieServiceImpl implements MovieService {
     public MovieDetailDto getMovieByIdentifier(String identifier) {
         Optional<Movie> movieOpt = movieRepository.findByPublicIdAndDeletedAtIsNull(identifier);
         if (movieOpt.isEmpty()) {
-            movieOpt = movieRepository.findBySlugAndDeletedAtIsNull(identifier);
+            movieOpt = movieRepository.findByActiveSlug(identifier);
         }
         Movie movie = movieOpt.orElseThrow(() -> new ResourceNotFoundException("Movie not found"));
 
@@ -168,8 +164,9 @@ public class MovieServiceImpl implements MovieService {
         Movie movie = movieRepository.findByPublicIdAndDeletedAtIsNull(moviePublicId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.MOVIE_NOT_FOUND));
 
-        if (movie.getStatus() == MovieStatus.DRAFT && 
-            (targetStatus == MovieStatus.UPCOMING || targetStatus == MovieStatus.NOW_SHOWING || targetStatus == MovieStatus.ENDED)) {
+        if (movie.getStatus() == MovieStatus.DRAFT &&
+                (targetStatus == MovieStatus.UPCOMING || targetStatus == MovieStatus.NOW_SHOWING
+                        || targetStatus == MovieStatus.ENDED)) {
             validatePublishConditions(movie.getId());
         }
 
@@ -193,13 +190,16 @@ public class MovieServiceImpl implements MovieService {
         boolean hasPrimaryPoster = movieMediaRepository.existsPrimaryPoster(movieId);
 
         if (!hasActiveVersion && !hasPrimaryPoster) {
-            throw new BusinessException(ErrorCode.MOVIE_PUBLISH_VALIDATION_FAILED, "Movie must have at least one active version and one primary poster to publish");
+            throw new BusinessException(ErrorCode.MOVIE_PUBLISH_VALIDATION_FAILED,
+                    "Movie must have at least one active version and one primary poster to publish");
         }
         if (!hasActiveVersion) {
-            throw new BusinessException(ErrorCode.MOVIE_ACTIVE_VERSION_REQUIRED, "Movie must have at least one active version to publish");
+            throw new BusinessException(ErrorCode.MOVIE_ACTIVE_VERSION_REQUIRED,
+                    "Movie must have at least one active version to publish");
         }
         if (!hasPrimaryPoster) {
-            throw new BusinessException(ErrorCode.MOVIE_PRIMARY_POSTER_REQUIRED, "Movie must have at least one active primary poster to publish");
+            throw new BusinessException(ErrorCode.MOVIE_PRIMARY_POSTER_REQUIRED,
+                    "Movie must have at least one active primary poster to publish");
         }
     }
 
@@ -221,7 +221,7 @@ public class MovieServiceImpl implements MovieService {
     private MovieDetailDto mapToDetailDto(Movie movie) {
         MovieDto baseDto = mapToDto(movie);
         MovieDetailDto detailDto = new MovieDetailDto();
-        
+
         detailDto.setPublicId(baseDto.getPublicId());
         detailDto.setSlug(baseDto.getSlug());
         detailDto.setTitle(baseDto.getTitle());
@@ -235,53 +235,54 @@ public class MovieServiceImpl implements MovieService {
         detailDto.setPrimaryPoster(baseDto.getPrimaryPoster());
         detailDto.setStatus(baseDto.getStatus());
 
-        List<MovieCredit> credits = movieCreditRepository.findByMovieIdAndDeletedAtIsNullOrderByDisplayOrderAsc(movie.getId());
-        
+        List<MovieCredit> credits = movieCreditRepository
+                .findByMovieIdAndDeletedAtIsNullOrderByDisplayOrderAsc(movie.getId());
+
         List<MovieDetailDto.PersonDto> directors = credits.stream()
-            .filter(c -> c.getRoleType() == com.lorafilm.movie.movie.domain.enums.CreditRoleType.DIRECTOR)
-            .map(c -> {
-                MovieDetailDto.PersonDto p = new MovieDetailDto.PersonDto();
-                p.setPublicId(c.getPerson().getPublicId());
-                p.setFullName(c.getPerson().getFullName());
-                p.setRoleType(c.getRoleType().name());
-                p.setCharacterName(c.getCharacterName());
-                return p;
-            }).collect(Collectors.toList());
+                .filter(c -> c.getRoleType() == com.lorafilm.movie.movie.domain.enums.CreditRoleType.DIRECTOR)
+                .map(c -> {
+                    MovieDetailDto.PersonDto p = new MovieDetailDto.PersonDto();
+                    p.setPublicId(c.getPerson().getPublicId());
+                    p.setFullName(c.getPerson().getFullName());
+                    p.setRoleType(c.getRoleType().name());
+                    p.setCharacterName(c.getCharacterName());
+                    return p;
+                }).collect(Collectors.toList());
 
         List<MovieDetailDto.PersonDto> actors = credits.stream()
-            .filter(c -> c.getRoleType() == com.lorafilm.movie.movie.domain.enums.CreditRoleType.MAIN_ACTOR ||
-                         c.getRoleType() == com.lorafilm.movie.movie.domain.enums.CreditRoleType.SUPPORTING_ACTOR ||
-                         c.getRoleType() == com.lorafilm.movie.movie.domain.enums.CreditRoleType.VOICE_ACTOR)
-            .map(c -> {
-                MovieDetailDto.PersonDto p = new MovieDetailDto.PersonDto();
-                p.setPublicId(c.getPerson().getPublicId());
-                p.setFullName(c.getPerson().getFullName());
-                p.setRoleType(c.getRoleType().name());
-                p.setCharacterName(c.getCharacterName());
-                return p;
-            }).collect(Collectors.toList());
+                .filter(c -> c.getRoleType() == com.lorafilm.movie.movie.domain.enums.CreditRoleType.MAIN_ACTOR ||
+                        c.getRoleType() == com.lorafilm.movie.movie.domain.enums.CreditRoleType.SUPPORTING_ACTOR ||
+                        c.getRoleType() == com.lorafilm.movie.movie.domain.enums.CreditRoleType.VOICE_ACTOR)
+                .map(c -> {
+                    MovieDetailDto.PersonDto p = new MovieDetailDto.PersonDto();
+                    p.setPublicId(c.getPerson().getPublicId());
+                    p.setFullName(c.getPerson().getFullName());
+                    p.setRoleType(c.getRoleType().name());
+                    p.setCharacterName(c.getCharacterName());
+                    return p;
+                }).collect(Collectors.toList());
 
         List<MovieDetailDto.PersonDto> writers = credits.stream()
-            .filter(c -> c.getRoleType() == com.lorafilm.movie.movie.domain.enums.CreditRoleType.WRITER)
-            .map(c -> {
-                MovieDetailDto.PersonDto p = new MovieDetailDto.PersonDto();
-                p.setPublicId(c.getPerson().getPublicId());
-                p.setFullName(c.getPerson().getFullName());
-                p.setRoleType(c.getRoleType().name());
-                p.setCharacterName(c.getCharacterName());
-                return p;
-            }).collect(Collectors.toList());
+                .filter(c -> c.getRoleType() == com.lorafilm.movie.movie.domain.enums.CreditRoleType.WRITER)
+                .map(c -> {
+                    MovieDetailDto.PersonDto p = new MovieDetailDto.PersonDto();
+                    p.setPublicId(c.getPerson().getPublicId());
+                    p.setFullName(c.getPerson().getFullName());
+                    p.setRoleType(c.getRoleType().name());
+                    p.setCharacterName(c.getCharacterName());
+                    return p;
+                }).collect(Collectors.toList());
 
         List<MovieDetailDto.PersonDto> producers = credits.stream()
-            .filter(c -> c.getRoleType() == com.lorafilm.movie.movie.domain.enums.CreditRoleType.PRODUCER)
-            .map(c -> {
-                MovieDetailDto.PersonDto p = new MovieDetailDto.PersonDto();
-                p.setPublicId(c.getPerson().getPublicId());
-                p.setFullName(c.getPerson().getFullName());
-                p.setRoleType(c.getRoleType().name());
-                p.setCharacterName(c.getCharacterName());
-                return p;
-            }).collect(Collectors.toList());
+                .filter(c -> c.getRoleType() == com.lorafilm.movie.movie.domain.enums.CreditRoleType.PRODUCER)
+                .map(c -> {
+                    MovieDetailDto.PersonDto p = new MovieDetailDto.PersonDto();
+                    p.setPublicId(c.getPerson().getPublicId());
+                    p.setFullName(c.getPerson().getFullName());
+                    p.setRoleType(c.getRoleType().name());
+                    p.setCharacterName(c.getCharacterName());
+                    return p;
+                }).collect(Collectors.toList());
 
         detailDto.setDirectors(directors);
         detailDto.setActors(actors);
@@ -289,42 +290,43 @@ public class MovieServiceImpl implements MovieService {
         detailDto.setProducers(producers);
 
         List<MovieProductionCompany> companies = movieProductionCompanyRepository.findByMovieId(movie.getId());
-        
+
         List<MovieDetailDto.ProductionCompanyDto> productionCompanies = companies.stream()
-            .filter(c -> c.getRole() == com.lorafilm.movie.movie.domain.enums.CompanyRoleType.PRODUCTION)
-            .map(c -> {
-                MovieDetailDto.ProductionCompanyDto p = new MovieDetailDto.ProductionCompanyDto();
-                p.setPublicId(c.getProductionCompany().getPublicId());
-                p.setName(c.getProductionCompany().getName());
-                p.setRole(c.getRole().name());
-                return p;
-            }).collect(Collectors.toList());
+                .filter(c -> c.getRole() == com.lorafilm.movie.movie.domain.enums.CompanyRoleType.PRODUCTION)
+                .map(c -> {
+                    MovieDetailDto.ProductionCompanyDto p = new MovieDetailDto.ProductionCompanyDto();
+                    p.setPublicId(c.getProductionCompany().getPublicId());
+                    p.setName(c.getProductionCompany().getName());
+                    p.setRole(c.getRole().name());
+                    return p;
+                }).collect(Collectors.toList());
 
         List<MovieDetailDto.ProductionCompanyDto> distributors = companies.stream()
-            .filter(c -> c.getRole() == com.lorafilm.movie.movie.domain.enums.CompanyRoleType.DISTRIBUTOR)
-            .map(c -> {
-                MovieDetailDto.ProductionCompanyDto p = new MovieDetailDto.ProductionCompanyDto();
-                p.setPublicId(c.getProductionCompany().getPublicId());
-                p.setName(c.getProductionCompany().getName());
-                p.setRole(c.getRole().name());
-                return p;
-            }).collect(Collectors.toList());
+                .filter(c -> c.getRole() == com.lorafilm.movie.movie.domain.enums.CompanyRoleType.DISTRIBUTOR)
+                .map(c -> {
+                    MovieDetailDto.ProductionCompanyDto p = new MovieDetailDto.ProductionCompanyDto();
+                    p.setPublicId(c.getProductionCompany().getPublicId());
+                    p.setName(c.getProductionCompany().getName());
+                    p.setRole(c.getRole().name());
+                    return p;
+                }).collect(Collectors.toList());
 
         List<MovieDetailDto.ProductionCompanyDto> studios = companies.stream()
-            .filter(c -> c.getRole() == com.lorafilm.movie.movie.domain.enums.CompanyRoleType.STUDIO)
-            .map(c -> {
-                MovieDetailDto.ProductionCompanyDto p = new MovieDetailDto.ProductionCompanyDto();
-                p.setPublicId(c.getProductionCompany().getPublicId());
-                p.setName(c.getProductionCompany().getName());
-                p.setRole(c.getRole().name());
-                return p;
-            }).collect(Collectors.toList());
+                .filter(c -> c.getRole() == com.lorafilm.movie.movie.domain.enums.CompanyRoleType.STUDIO)
+                .map(c -> {
+                    MovieDetailDto.ProductionCompanyDto p = new MovieDetailDto.ProductionCompanyDto();
+                    p.setPublicId(c.getProductionCompany().getPublicId());
+                    p.setName(c.getProductionCompany().getName());
+                    p.setRole(c.getRole().name());
+                    return p;
+                }).collect(Collectors.toList());
 
         detailDto.setProductionCompanies(productionCompanies);
         detailDto.setDistributors(distributors);
         detailDto.setStudios(studios);
 
-        List<MovieVersion> versions = movieVersionRepository.findByMovieIdAndStatusAndDeletedAtIsNull(movie.getId(), ActiveStatus.ACTIVE);
+        List<MovieVersion> versions = movieVersionRepository.findByMovieIdAndStatusAndDeletedAtIsNull(movie.getId(),
+                ActiveStatus.ACTIVE);
         List<MovieDetailDto.MovieVersionDto> versionDtos = versions.stream().map(v -> {
             MovieDetailDto.MovieVersionDto d = new MovieDetailDto.MovieVersionDto();
             d.setPublicId(v.getPublicId());
@@ -337,7 +339,8 @@ public class MovieServiceImpl implements MovieService {
         }).collect(Collectors.toList());
         detailDto.setVersions(versionDtos);
 
-        List<MovieMedia> media = movieMediaRepository.findByMovieIdAndStatusAndDeletedAtIsNull(movie.getId(), ActiveStatus.ACTIVE);
+        List<MovieMedia> media = movieMediaRepository.findByMovieIdAndStatusAndDeletedAtIsNull(movie.getId(),
+                ActiveStatus.ACTIVE);
         List<MovieDetailDto.MovieMediaDto> mediaDtos = media.stream().map(m -> {
             MovieDetailDto.MovieMediaDto d = new MovieDetailDto.MovieMediaDto();
             d.setPublicId(m.getPublicId());
