@@ -34,6 +34,11 @@ import {
   uploadAvatar,
 } from "@/features/auth/services/userService";
 import { changePassword } from "@/features/auth/services/authService";
+import { getCustomerErrorMessage } from "@/utils/customerErrorMessages";
+import {
+  getProfilePhoneError,
+  validateProfilePhone,
+} from "@/features/auth/profileErrorMessages";
 import {
   isAtLeastThirteen,
   isValidFullName,
@@ -131,6 +136,7 @@ export default function CustomerProfileView({
   const [gender, setGender] = useState(profile?.gender ?? "");
   const [email, setEmail] = useState(sessionEmail || "");
   const [phone, setPhone] = useState(profile?.phoneNumber ?? "");
+  const [phoneError, setPhoneError] = useState(null);
   const profileCompletionRequired = requiresProfileCompletion(userRole, profile);
 
   // Avatar URL state
@@ -194,6 +200,7 @@ export default function CustomerProfileView({
         setEmail(sessionEmail || "");
         setFullName(profile?.fullName ?? "");
         setPhone(profile?.phoneNumber ?? "");
+        setPhoneError(null);
         setBirthday(normalizeDateForInput(profile?.birthday));
         setGender(profile?.gender ?? "");
         setAvatarUrl(resolveMediaUrl(profile?.avatarUrl || ""));
@@ -233,9 +240,9 @@ export default function CustomerProfileView({
     );
   }, [scoreData]);
 
-  const showErrorNotice = (message) => {
+  const showErrorNotice = (message, title = "Không thể thực hiện") => {
     setErrorNotice({
-      title: "Không thể thực hiện",
+      title,
       message,
     });
   };
@@ -255,10 +262,14 @@ export default function CustomerProfileView({
       showErrorNotice("Họ và tên phải có ít nhất hai từ và không chứa chữ số.");
       return;
     }
-    if (!isValidPhoneNumber(phone)) {
-      showErrorNotice("Số điện thoại phải gồm từ 10 đến 15 chữ số.");
+    const localPhoneError = validateProfilePhone(phone);
+    if (localPhoneError || !isValidPhoneNumber(phone)) {
+      const message = localPhoneError || "Số điện thoại không hợp lệ.";
+      setPhoneError(message);
+      showErrorNotice(message, "Số điện thoại chưa hợp lệ");
       return;
     }
+    setPhoneError(null);
     if (!isAtLeastThirteen(birthday)) {
       showErrorNotice("Ngày sinh không hợp lệ hoặc người dùng chưa đủ 13 tuổi.");
       return;
@@ -277,13 +288,23 @@ export default function CustomerProfileView({
         gender,
       });
       updateUser(updated);
+      setPhoneError(null);
       if (completingProfile) {
         navigate("/", { replace: true });
       } else {
         showSuccessToast("Cập nhật thông tin cá nhân thành công!");
       }
     } catch (reason) {
-      showErrorNotice(reason?.message || "Không thể cập nhật hồ sơ.");
+      const specificPhoneError = getProfilePhoneError(reason);
+      if (specificPhoneError) {
+        setPhoneError(specificPhoneError);
+        showErrorNotice(specificPhoneError, "Không thể cập nhật số điện thoại");
+        return;
+      }
+      showErrorNotice(getCustomerErrorMessage(
+        reason,
+        "Không thể cập nhật hồ sơ. Vui lòng thử lại."
+      ));
     }
   };
 
@@ -723,7 +744,7 @@ export default function CustomerProfileView({
                 <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 md:p-8 shadow-2xl">
                   {/* TAB 1: Personal info form */}
                   {activeTab === "info" && (
-                    <form onSubmit={handleUpdateProfile} className="space-y-6">
+                    <form onSubmit={handleUpdateProfile} className="space-y-6" noValidate>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         {/* Full name */}
                         <div className="space-y-2">
@@ -828,14 +849,33 @@ export default function CustomerProfileView({
                             <input
                               type="tel"
                               value={phone}
-                              onChange={(e) => setPhone(e.target.value)}
+                              onChange={(e) => {
+                                setPhone(e.target.value);
+                                if (phoneError) setPhoneError(null);
+                              }}
+                              onBlur={() => setPhoneError(validateProfilePhone(phone))}
                               inputMode="numeric"
                               pattern="\d{10,15}"
                               maxLength={15}
                               required
-                              className="w-full bg-zinc-950 border border-zinc-800 focus:border-brand-orange rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white focus:outline-none transition-colors"
+                              aria-invalid={Boolean(phoneError)}
+                              aria-describedby={phoneError ? "profile-phone-error" : undefined}
+                              className={`w-full bg-zinc-950 border rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white focus:outline-none transition-colors ${
+                                phoneError
+                                  ? "border-red-500/80 focus:border-red-500"
+                                  : "border-zinc-800 focus:border-brand-orange"
+                              }`}
                             />
                           </div>
+                          {phoneError && (
+                            <p
+                              id="profile-phone-error"
+                              role="alert"
+                              className="text-[11px] font-semibold leading-relaxed text-red-400"
+                            >
+                              {phoneError}
+                            </p>
+                          )}
                         </div>
 
                         {/* Gender */}
