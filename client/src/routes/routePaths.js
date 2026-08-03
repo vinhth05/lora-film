@@ -22,6 +22,7 @@ export const routePaths = {
     schedules: '/employee/schedules',
     employeePayroll: '/employee/payroll',
     cashPayment: '/employee/payments/cash',
+    qrPayment: '/employee/payments/qr',
   },
   admin: {
     root: '/admin',

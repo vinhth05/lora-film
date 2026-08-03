@@ -1,17 +1,22 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { routePaths } from '@/routes/routePaths';
 import {
   Armchair,
+  Banknote,
   CalendarDays,
   Check,
   ChevronRight,
   CircleDollarSign,
   Clock3,
   Film,
+  LockKeyhole,
   LoaderCircle,
   MapPin,
   Monitor,
+  QrCode,
   RefreshCw,
+  ScanLine,
   Search,
   Ticket,
 } from 'lucide-react';
@@ -23,18 +28,28 @@ import {
 } from '@/features/catalog/customer/services/movieService';
 import { getSeatAvailability } from '@/features/booking/customer/services/seatReservationService';
 import {
+  applySeatAvailabilityUpdates,
+  createSeatAvailabilitySocket,
+  isSeatStaticallySellable,
+} from '@/features/booking/customer/services/seatAvailabilitySocket';
+import {
   createBooking,
   finalizeCheckout,
+  getActiveBookingForShowtime,
 } from '@/features/booking/customer/services/bookingService';
 import {
   clearBookingCreationAttempt,
   getOrCreateBookingCreationKey,
 } from '@/features/booking/customer/utils/bookingCreationIdempotency';
 import {
+  getBookingErrorCode,
   getBookingErrorMessage,
 } from '@/features/booking/customer/utils/bookingErrorMessages';
 import { hasSingleSeatGap } from '@/features/booking/customer/utils/seatGapPolicy';
-import { buildSeatUnits } from '@/features/booking/customer/utils/seatUnits';
+import {
+  buildSeatUnits,
+  removeUnavailableSeatUnits,
+} from '@/features/booking/customer/utils/seatUnits';
 import {
   seatPresentation,
   seatTypePresentation,
@@ -45,6 +60,25 @@ const getItems = payload => payload?.content || payload?.data || payload || [];
 const movieKey = movie => movie?.publicId || movie?.id || movie?.slug;
 const showtimeKey = showtime => showtime?.showtimePublicId || showtime?.publicId || showtime?.id;
 const posterUrl = movie => movie?.posterUrl || movie?.primaryPoster || movie?.image || '';
+const COUNTER_CINEMA_STORAGE_KEY = 'lorafilm.counter.cinema-slug';
+const COUNTER_PAYMENT_METHOD_STORAGE_KEY = 'lorafilm.counter.payment-method';
+
+const readSessionValue = (key, fallback = '') => {
+  try {
+    return sessionStorage.getItem(key) || fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+const saveSessionValue = (key, value) => {
+  try {
+    if (value) sessionStorage.setItem(key, value);
+    else sessionStorage.removeItem(key);
+  } catch {
+    // The counter still works when browser storage is restricted.
+  }
+};
 
 const money = value => new Intl.NumberFormat('vi-VN', {
   style: 'currency',
@@ -55,6 +89,13 @@ const money = value => new Intl.NumberFormat('vi-VN', {
 const formatClock = value => value
   ? new Date(value).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', hour12: false })
   : '--:--';
+
+const formatCountdown = seconds => {
+  const safeSeconds = Math.max(0, Number(seconds || 0));
+  const minutes = String(Math.floor(safeSeconds / 60)).padStart(2, '0');
+  const remainingSeconds = String(safeSeconds % 60).padStart(2, '0');
+  return `${minutes}:${remainingSeconds}`;
+};
 
 const createDateOptions = () => {
   const labels = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
@@ -102,11 +143,17 @@ export default function EmployeeTicketSalesPage() {
   const [selectedDate, setSelectedDate] = useState(dates[0]);
   const [selectedShowtime, setSelectedShowtime] = useState(null);
   const [selectedSeats, setSelectedSeats] = useState([]);
+  const [cinemaLocked, setCinemaLocked] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState(
+    () => readSessionValue(COUNTER_PAYMENT_METHOD_STORAGE_KEY, 'CASH'),
+  );
   const [movieSearch, setMovieSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [showtimeLoading, setShowtimeLoading] = useState(false);
   const [seatLoading, setSeatLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [pendingBooking, setPendingBooking] = useState(null);
+  const [clock, setClock] = useState(() => Date.now());
   const [notice, setNotice] = useState(null);
 
   const loadInitialData = useCallback(async () => {
@@ -116,8 +163,19 @@ export default function EmployeeTicketSalesPage() {
         getMovies({ page: 0, size: 100, status: 'NOW_SHOWING', sort: 'releaseDate,asc' }),
         getCinemas({ page: 0, size: 100 }),
       ]);
+      const availableCinemas = getItems(cinemaPage);
+      const savedCinemaSlug = readSessionValue(COUNTER_CINEMA_STORAGE_KEY);
+      const savedCinema = availableCinemas.find(
+        cinema => String(cinema.slug) === savedCinemaSlug,
+      );
       setMovies(getItems(moviePage));
-      setCinemas(getItems(cinemaPage));
+      setCinemas(availableCinemas);
+      if (savedCinema) {
+        setSelectedCinema(savedCinema);
+        setCinemaLocked(true);
+      } else if (savedCinemaSlug) {
+        saveSessionValue(COUNTER_CINEMA_STORAGE_KEY, '');
+      }
     } catch {
       setNotice({
         tone: 'error',
@@ -178,9 +236,10 @@ export default function EmployeeTicketSalesPage() {
     setLayout(null);
     setSelectedSeats([]);
     try {
-      const [seatLayout, availability] = await Promise.all([
+      const [seatLayout, availability, activeBooking] = await Promise.all([
         getSeatLayout(publicId, { signal }),
         getSeatAvailability(publicId, { signal }),
+        getActiveBookingForShowtime(publicId).catch(() => null),
       ]);
       const occupiedById = new Map(
         (availability?.occupiedSeats || []).map(item => [item.seatPublicId, item]),
@@ -195,6 +254,7 @@ export default function EmployeeTicketSalesPage() {
             : seat;
         }),
       });
+      setPendingBooking(activeBooking || null);
     } catch (error) {
       if (error?.name !== 'CanceledError') {
         setNotice({
@@ -215,6 +275,98 @@ export default function EmployeeTicketSalesPage() {
     loadSeatMap(selectedShowtime, controller.signal);
     return () => controller.abort();
   }, [loadSeatMap, selectedShowtime]);
+
+  const selectedShowtimePublicId = showtimeKey(selectedShowtime);
+
+  const refreshSeatAvailability = useCallback(async () => {
+    if (!selectedShowtimePublicId) return;
+    const availability = await getSeatAvailability(selectedShowtimePublicId);
+    const occupiedSeats = availability?.occupiedSeats || [];
+    const occupiedById = new Map(
+      occupiedSeats
+        .filter(item => item?.seatPublicId)
+        .map(item => [item.seatPublicId, item]),
+    );
+    const occupiedIds = new Set(
+      occupiedById.keys(),
+    );
+
+    setLayout(current => current?.showtimePublicId === selectedShowtimePublicId
+      ? {
+        ...current,
+        maxSeatsPerBooking: Number(
+          availability?.maxSeatsPerBooking || current.maxSeatsPerBooking || 8,
+        ),
+        seats: current.seats.map(seat => {
+          const occupied = occupiedById.get(seat.publicId);
+          if (occupied) return applySeatAvailabilityUpdates([seat], [occupied])[0];
+          return {
+            ...seat,
+            reservationStatus: null,
+            reservationExpiresAt: null,
+            sellable: isSeatStaticallySellable(seat),
+          };
+        }),
+      }
+      : current);
+    setSelectedSeats(current => removeUnavailableSeatUnits(current, occupiedIds));
+  }, [selectedShowtimePublicId]);
+
+  useEffect(() => {
+    if (!selectedShowtimePublicId) return undefined;
+
+    const socket = createSeatAvailabilitySocket();
+    const onAvailabilityChanged = event => {
+      if (event?.showtimePublicId !== selectedShowtimePublicId) return;
+      const updates = event?.seats || [];
+      const unavailableIds = new Set(
+        updates
+          .filter(update => ['HELD', 'BOOKED'].includes(update?.status))
+          .map(update => update.seatPublicId),
+      );
+
+      setLayout(current => current
+        ? { ...current, seats: applySeatAvailabilityUpdates(current.seats, updates) }
+        : current);
+      setSelectedSeats(current => {
+        const next = removeUnavailableSeatUnits(current, unavailableIds);
+        if (next.length !== current.length) {
+          setNotice({
+            tone: 'warning',
+            title: 'Ghế vừa được giữ ở quầy khác',
+            message: 'Sơ đồ ghế đã được đồng bộ. Vui lòng chọn ghế khác trước khi tạo đơn.',
+          });
+        }
+        return next;
+      });
+    };
+    const subscribe = () => socket.emit(
+      'seat:subscribe',
+      selectedShowtimePublicId,
+      acknowledgement => {
+        if (acknowledgement?.ok) {
+          refreshSeatAvailability().catch(() => undefined);
+        }
+      },
+    );
+
+    socket.on('connect', subscribe);
+    socket.on('seat:availability-changed', onAvailabilityChanged);
+    socket.connect();
+
+    return () => {
+      socket.emit('seat:unsubscribe', selectedShowtimePublicId);
+      socket.off('connect', subscribe);
+      socket.off('seat:availability-changed', onAvailabilityChanged);
+      socket.disconnect();
+    };
+  }, [refreshSeatAvailability, selectedShowtimePublicId]);
+
+  useEffect(() => {
+    if (!pendingBooking) return undefined;
+    const interval = window.setInterval(() => setClock(Date.now()), 1000);
+    return () => window.clearInterval(interval);
+  }, [pendingBooking]);
 
   const filteredMovies = useMemo(() => {
     const keyword = movieSearch.trim().toLocaleLowerCase('vi');
@@ -244,6 +396,24 @@ export default function EmployeeTicketSalesPage() {
     [selectedSeats],
   );
 
+  const currentShowtimePublicId = layout?.showtimePublicId || selectedShowtimePublicId;
+  const pendingBookingForShowtime = pendingBooking?.showtimePublicId === currentShowtimePublicId
+    ? pendingBooking
+    : null;
+  const pendingDeadline = pendingBookingForShowtime?.expiredAt
+    || pendingBookingForShowtime?.expiresAt
+    || pendingBookingForShowtime?.paymentDeadline;
+  const holdSecondsLeft = pendingDeadline
+    ? Math.max(0, Math.ceil((new Date(pendingDeadline).getTime() - clock) / 1000))
+    : null;
+  const pendingBookingExpired = pendingBookingForShowtime
+    && holdSecondsLeft !== null
+    && holdSecondsLeft <= 0;
+  const resumableBooking = pendingBookingExpired ? null : pendingBookingForShowtime;
+  const payableAmount = resumableBooking && selectedSeats.length === 0
+    ? Number(resumableBooking.totalAmount || 0)
+    : totalAmount;
+
   const chooseMovie = movie => {
     setSelectedMovie(movie);
     setSelectedShowtime(null);
@@ -252,10 +422,28 @@ export default function EmployeeTicketSalesPage() {
   };
 
   const chooseCinema = event => {
-    setSelectedCinema(cinemas.find(cinema => String(cinema.slug) === event.target.value) || null);
+    const cinema = cinemas.find(cinema => String(cinema.slug) === event.target.value) || null;
+    setSelectedCinema(cinema);
+    setCinemaLocked(Boolean(cinema));
+    saveSessionValue(COUNTER_CINEMA_STORAGE_KEY, cinema?.slug || '');
     setSelectedShowtime(null);
     setSelectedSeats([]);
     setLayout(null);
+  };
+
+  const unlockCinema = () => {
+    setCinemaLocked(false);
+    setSelectedCinema(null);
+    setSelectedShowtime(null);
+    setSelectedSeats([]);
+    setLayout(null);
+    setPendingBooking(null);
+    saveSessionValue(COUNTER_CINEMA_STORAGE_KEY, '');
+  };
+
+  const choosePaymentMethod = method => {
+    setPaymentMethod(method);
+    saveSessionValue(COUNTER_PAYMENT_METHOD_STORAGE_KEY, method);
   };
 
   const chooseDate = date => {
@@ -289,9 +477,9 @@ export default function EmployeeTicketSalesPage() {
   };
 
   const createCounterBooking = async () => {
-    if (!layout || selectedSeats.length === 0 || submitting) return;
+    if (!layout || (!resumableBooking && selectedSeats.length === 0) || submitting) return;
     const selectedIds = selectedSeats.map(seat => String(seat.publicId));
-    if (hasSingleSeatGap(layout.seats, new Set(selectedIds))) {
+    if (!resumableBooking && hasSingleSeatGap(layout.seats, new Set(selectedIds))) {
       setNotice({
         tone: 'warning',
         title: 'Không thể để trống một ghế',
@@ -302,29 +490,54 @@ export default function EmployeeTicketSalesPage() {
 
     setSubmitting(true);
     setNotice(null);
-    const showtimePublicId = layout.showtimePublicId || showtimeKey(selectedShowtime);
+    const showtimePublicId = currentShowtimePublicId;
+    let booking = resumableBooking;
     try {
-      const idempotencyKey = getOrCreateBookingCreationKey({
-        showtimePublicId,
-        seatPublicIds: selectedIds,
-      });
-      const booking = await createBooking({
-        showtimePublicId,
-        seatPublicIds: selectedIds,
-        idempotencyKey,
-      });
-      await finalizeCheckout(booking.publicId, { paymentMethod: 'CASH' });
+      if (!booking) {
+        const idempotencyKey = getOrCreateBookingCreationKey({
+          showtimePublicId,
+          seatPublicIds: selectedIds,
+        });
+        try {
+          booking = await createBooking({
+            showtimePublicId,
+            seatPublicIds: selectedIds,
+            idempotencyKey,
+          });
+        } catch (createError) {
+          if (getBookingErrorCode(createError) !== 'BOOKING_ACTIVE_SHOWTIME_EXISTS') {
+            throw createError;
+          }
+          booking = await getActiveBookingForShowtime(showtimePublicId);
+          if (!booking) throw createError;
+        }
+        setPendingBooking(booking);
+      }
+
+      const provider = paymentMethod === 'QR' ? 'VNPAY' : 'CASH';
+      await finalizeCheckout(booking.publicId, { paymentMethod: provider });
       clearBookingCreationAttempt(showtimePublicId);
-      navigate(`/employee/payments/cash?reference=${encodeURIComponent(booking.bookingCode || booking.publicId)}`, {
+      setPendingBooking(null);
+      const paymentPath = paymentMethod === 'QR'
+        ? routePaths.employee.qrPayment
+        : routePaths.employee.cashPayment;
+      const paymentReference = paymentMethod === 'QR'
+        ? booking.publicId
+        : booking.bookingCode || booking.publicId;
+      navigate(`${paymentPath}?reference=${encodeURIComponent(paymentReference)}`, {
         state: { fromCounterSale: true },
       });
     } catch (error) {
+      const bookingWasHeld = Boolean(booking?.publicId);
+      if (bookingWasHeld) setPendingBooking(booking);
       setNotice({
         tone: 'error',
-        title: 'Chưa thể tạo đơn tại quầy',
-        message: getBookingErrorMessage(error, 'Ghế chưa được giữ hoặc đơn chưa được tạo. Vui lòng thử lại.'),
+        title: bookingWasHeld ? 'Đơn đã giữ ghế nhưng chưa chốt tiền' : 'Chưa thể tạo đơn tại quầy',
+        message: bookingWasHeld
+          ? `${getBookingErrorMessage(error, 'Hệ thống chốt tiền đang tạm thời gián đoạn.')} Bấm “Tiếp tục đơn & thu tiền” để thử lại, không cần chọn ghế lần nữa.`
+          : getBookingErrorMessage(error, 'Ghế chưa được giữ hoặc đơn chưa được tạo. Vui lòng thử lại.'),
       });
-      await loadSeatMap(selectedShowtime).catch(() => {});
+      if (!bookingWasHeld) await loadSeatMap(selectedShowtime).catch(() => {});
     } finally {
       setSubmitting(false);
     }
@@ -350,12 +563,21 @@ export default function EmployeeTicketSalesPage() {
           <h1 className="text-2xl font-black uppercase tracking-tight sm:text-3xl">Bán vé tại quầy</h1>
           <p className="mt-2 text-sm text-zinc-400">Chọn suất, giữ ghế và chuyển sang bước thu tiền mặt trong một giao dịch.</p>
         </div>
-        <div className="flex items-center gap-2 text-xs font-bold text-zinc-500">
-          <span className="rounded-full bg-amber-500 px-3 py-1.5 text-black">1. Chọn vé</span>
-          <ChevronRight size={14} />
-          <span className="rounded-full border border-zinc-700 px-3 py-1.5">2. Thu tiền</span>
-          <ChevronRight size={14} />
-          <span className="rounded-full border border-zinc-700 px-3 py-1.5">3. Phát vé</span>
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2 text-xs font-bold text-zinc-500">
+            <span className="rounded-full bg-amber-500 px-3 py-1.5 text-black">1. Chọn vé</span>
+            <ChevronRight size={14} />
+            <span className="rounded-full border border-zinc-700 px-3 py-1.5">2. Thu tiền</span>
+            <ChevronRight size={14} />
+            <span className="rounded-full border border-zinc-700 px-3 py-1.5">3. Phát vé</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => navigate(routePaths.employee.checkin)}
+            className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-xs font-black text-emerald-300 transition hover:bg-emerald-500/20"
+          >
+            <ScanLine size={16} /> Soát vé tại quầy
+          </button>
         </div>
       </header>
 
@@ -364,7 +586,7 @@ export default function EmployeeTicketSalesPage() {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="min-w-0 space-y-5">
           <section className="rounded-3xl border border-zinc-800 bg-zinc-900 p-5 shadow-xl shadow-black/10">
-            <div className="grid gap-4 lg:grid-cols-[1fr_280px]">
+            <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
               <div className="relative">
                 <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
                 <input
@@ -374,16 +596,38 @@ export default function EmployeeTicketSalesPage() {
                   className="w-full rounded-xl border border-zinc-700 bg-zinc-950 py-3 pl-11 pr-4 text-sm outline-none transition focus:border-amber-500"
                 />
               </div>
-              <select
-                aria-label="Chọn rạp"
-                value={selectedCinema?.slug || ''}
-                onChange={chooseCinema}
-                className="rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 text-sm font-bold outline-none focus:border-amber-500"
-              >
-                <option value="">Chọn rạp chiếu</option>
-                {cinemas.map(cinema => <option key={cinema.publicId || cinema.id || cinema.slug} value={cinema.slug}>{cinema.name}</option>)}
-              </select>
+              <div className="flex min-w-0 gap-2">
+                <div className="relative min-w-0 flex-1">
+                  {cinemaLocked && <LockKeyhole className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-400" />}
+                  <select
+                    aria-label="Chọn rạp"
+                    value={selectedCinema?.slug || ''}
+                    onChange={chooseCinema}
+                    disabled={cinemaLocked}
+                    className="w-full appearance-none rounded-xl border border-zinc-700 bg-zinc-950 px-4 py-3 pr-11 text-sm font-bold outline-none focus:border-amber-500 disabled:cursor-not-allowed disabled:border-emerald-500/30 disabled:text-emerald-200"
+                  >
+                    <option value="">Chọn rạp làm việc</option>
+                    {cinemas.map(cinema => <option key={cinema.publicId || cinema.id || cinema.slug} value={cinema.slug}>{cinema.name}</option>)}
+                  </select>
+                </div>
+                {cinemaLocked && (
+                  <button
+                    type="button"
+                    onClick={unlockCinema}
+                    disabled={submitting}
+                    className="shrink-0 rounded-xl border border-zinc-700 px-3 text-xs font-black text-zinc-300 transition hover:border-amber-500 hover:text-amber-400 disabled:opacity-50"
+                  >
+                    Đổi rạp
+                  </button>
+                )}
+              </div>
             </div>
+
+            {cinemaLocked && (
+              <p className="mt-3 flex items-center gap-2 text-[10px] font-bold text-emerald-400/80">
+                <LockKeyhole className="h-3.5 w-3.5" /> Rạp được cố định trong phiên làm việc và sẽ được giữ khi quay lại từ trang thanh toán.
+              </p>
+            )}
 
             <div className="mt-5 flex gap-3 overflow-x-auto pb-2">
               {filteredMovies.map(movie => {
@@ -565,6 +809,27 @@ export default function EmployeeTicketSalesPage() {
             </div>
 
             <div className="rounded-2xl bg-zinc-950 p-4">
+              {resumableBooking && (
+                <div className="mb-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="font-black">Đơn {resumableBooking.bookingCode} đang giữ ghế</p>
+                      <p className="mt-1 text-[10px] text-amber-100/70">Tiếp tục đơn này để tránh tạo thêm lượt giữ ghế cho cùng suất chiếu.</p>
+                    </div>
+                    {holdSecondsLeft !== null && (
+                      <span className="shrink-0 rounded-lg bg-amber-500 px-2 py-1 font-mono text-[11px] font-black text-black" aria-label={`Còn ${formatCountdown(holdSecondsLeft)} để thanh toán`}>
+                        {formatCountdown(holdSecondsLeft)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
+              {pendingBookingExpired && (
+                <div className="mb-3 rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-200">
+                  <p className="font-black">Đơn giữ ghế đã hết hạn</p>
+                  <p className="mt-1 text-[10px] text-red-100/70">Làm mới sơ đồ ghế trước khi tạo giao dịch mới.</p>
+                </div>
+              )}
               <div className="flex items-start justify-between gap-4">
                 <span className="text-xs font-bold text-zinc-500">Ghế đã chọn</span>
                 <span className="text-right text-xs font-black text-white">{selectedSeats.map(seat => seat.seatCode).join(', ') || '--'}</span>
@@ -585,19 +850,59 @@ export default function EmployeeTicketSalesPage() {
               {selectedSeats.length === 0 && <p className="text-center text-zinc-600">Chưa có ghế trong đơn</p>}
             </div>
 
+            <fieldset>
+              <legend className="text-[10px] font-black uppercase tracking-widest text-zinc-500">Phương thức thanh toán</legend>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={paymentMethod === 'CASH'}
+                  onClick={() => choosePaymentMethod('CASH')}
+                  className={`rounded-xl border p-3 text-left transition ${
+                    paymentMethod === 'CASH'
+                      ? 'border-amber-500 bg-amber-500/10 text-amber-300'
+                      : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700'
+                  }`}
+                >
+                  <Banknote className="mb-2 h-5 w-5" />
+                  <span className="block text-xs font-black">Tiền mặt</span>
+                  <span className="mt-1 block text-[9px] opacity-70">Nhập tiền nhận và tính tiền thừa</span>
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={paymentMethod === 'QR'}
+                  onClick={() => choosePaymentMethod('QR')}
+                  className={`rounded-xl border p-3 text-left transition ${
+                    paymentMethod === 'QR'
+                      ? 'border-emerald-500 bg-emerald-500/10 text-emerald-300'
+                      : 'border-zinc-800 bg-zinc-950 text-zinc-400 hover:border-zinc-700'
+                  }`}
+                >
+                  <QrCode className="mb-2 h-5 w-5" />
+                  <span className="block text-xs font-black">QR ngân hàng</span>
+                  <span className="mt-1 block text-[9px] opacity-70">Xác nhận tự động qua VNPay</span>
+                </button>
+              </div>
+            </fieldset>
+
             <div className="flex items-end justify-between gap-3">
               <div><p className="text-[10px] font-black uppercase tracking-widest text-zinc-500">Khách cần trả</p><p className="mt-1 text-xs text-zinc-500">Giá đã được hệ thống xác nhận</p></div>
-              <strong className="text-2xl font-black text-amber-500">{money(totalAmount)}</strong>
+              <strong className="text-2xl font-black text-amber-500">{money(payableAmount)}</strong>
             </div>
 
             <button
               type="button"
-              disabled={!selectedShowtime || selectedSeats.length === 0 || submitting}
+              disabled={!selectedShowtime || (!resumableBooking && selectedSeats.length === 0) || submitting}
               onClick={createCounterBooking}
               className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-500 py-3.5 text-sm font-black text-black transition hover:bg-amber-400 disabled:cursor-not-allowed disabled:bg-zinc-800 disabled:text-zinc-600"
             >
               {submitting ? <LoaderCircle className="h-5 w-5 animate-spin" /> : <CircleDollarSign className="h-5 w-5" />}
-              {submitting ? 'Đang giữ ghế…' : 'Tạo đơn & thu tiền'}
+              {submitting
+                ? (resumableBooking ? 'Đang chốt đơn…' : 'Đang giữ ghế…')
+                : (resumableBooking
+                  ? `Tiếp tục đơn & ${paymentMethod === 'QR' ? 'tạo QR' : 'thu tiền'}`
+                  : `Tạo đơn & ${paymentMethod === 'QR' ? 'tạo QR' : 'thu tiền'}`)}
             </button>
             <p className="flex items-start gap-2 text-[10px] leading-relaxed text-zinc-500">
               <Check className="mt-0.5 h-3 w-3 shrink-0 text-emerald-400" />

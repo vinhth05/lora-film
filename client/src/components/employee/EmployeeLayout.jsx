@@ -82,7 +82,7 @@ export default function EmployeeLayout() {
     if (path.endsWith('/schedules')) return 'schedules';
     if (path.endsWith('/payroll')) return 'payroll';
     if (path.endsWith('/dashboard')) return 'dashboard';
-    if (path.includes('/payments/cash')) return 'cash-payment';
+    if (path.includes('/payments/')) return 'cash-payment';
     return 'ticket-sales';
   })();
 

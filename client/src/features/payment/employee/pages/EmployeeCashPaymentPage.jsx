@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Banknote, CheckCircle2, Clock3, Search, Ticket, XCircle } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowLeft, Banknote, CheckCircle2, Clock3, Search, Ticket, XCircle } from 'lucide-react';
+import { routePaths } from '@/routes/routePaths';
 import PaymentNoticeModal from '../../components/PaymentNoticeModal';
 import {
   cancelCashPayment,
@@ -22,6 +24,7 @@ const operationKey = (operation, reference) => {
 };
 
 export default function EmployeeCashPaymentPage() {
+  const navigate = useNavigate();
   const initialReference = useMemo(
     () => new URLSearchParams(window.location.search).get('reference') || '',
     [],
@@ -129,10 +132,19 @@ export default function EmployeeCashPaymentPage() {
 
   return (
     <div className="mx-auto w-full max-w-6xl space-y-6 text-white">
-      <header className="border-b border-zinc-800 pb-6">
-        <p className="text-xs font-black uppercase tracking-[0.22em] text-amber-500">Thanh toán tại quầy</p>
-        <h1 className="mt-2 text-3xl font-black uppercase">Thu tiền tại quầy</h1>
-        <p className="mt-2 text-sm text-zinc-400">Tra cứu đơn đã chốt số tiền, kiểm tiền khách đưa và xác nhận thu tiền mặt.</p>
+      <header className="flex flex-col justify-between gap-4 border-b border-zinc-800 pb-6 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-xs font-black uppercase tracking-[0.22em] text-amber-500">Thanh toán tại quầy</p>
+          <h1 className="mt-2 text-3xl font-black uppercase">Thu tiền tại quầy</h1>
+          <p className="mt-2 text-sm text-zinc-400">Tra cứu đơn đã chốt số tiền, kiểm tiền khách đưa và xác nhận thu tiền mặt.</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => navigate(routePaths.employee.ticketSales)}
+          className="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-700 px-4 py-2.5 text-sm font-black text-zinc-200 transition hover:bg-zinc-800"
+        >
+          <ArrowLeft className="h-4 w-4" /> Quay lại bán vé
+        </button>
       </header>
 
       <form onSubmit={lookup} className="flex flex-col gap-3 rounded-2xl border border-zinc-800 bg-zinc-900 p-5 sm:flex-row">
@@ -205,10 +217,10 @@ export default function EmployeeCashPaymentPage() {
                 <div className="flex items-center gap-3 rounded-xl bg-emerald-500/10 p-4 text-emerald-400">
                   <CheckCircle2 className="h-5 w-5" /> <strong>Đã thu tiền · vé đang được phát hành</strong>
                 </div>
-                <a href="/employee/ticket-sales"
+                <button type="button" onClick={() => navigate(routePaths.employee.ticketSales)}
                   className="block w-full rounded-xl border border-zinc-700 py-3 text-center text-sm font-black text-zinc-200 hover:bg-zinc-800">
                   Tạo đơn tại quầy mới
-                </a>
+                </button>
               </div>
             ) : payment.status === 'CANCELLED' ? (
               <div className="mt-6 flex items-center gap-3 rounded-xl bg-red-500/10 p-4 text-red-400">

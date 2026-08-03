@@ -31,6 +31,7 @@ const ERROR_MESSAGES = {
   PAYMENT_AMOUNT_MISMATCH: 'Số tiền từ cổng thanh toán không khớp với đơn. Giao dịch đã được chuyển sang đối soát.',
   IDEMPOTENCY_CONFLICT: 'Yêu cầu này đã được dùng cho một thao tác khác. Vui lòng thử lại.',
   IDEMPOTENCY_KEY_REUSED: 'Yêu cầu này đã được dùng cho một thao tác khác. Vui lòng thử lại.',
+  IDEMPOTENCY_KEY_REQUIRED: 'Giao dịch đang thiếu mã chống xử lý trùng. Vui lòng tải lại trang.',
   PROVIDER_EVENT_CONFLICT: 'Kết quả từ cổng thanh toán có mâu thuẫn và đang được đối soát.',
   PAYMENT_RECONCILIATION_REQUIRED: 'Giao dịch đang cần đối soát. Nhân viên sẽ kiểm tra kết quả thanh toán.',
   WEBHOOK_SIGNATURE_INVALID: 'Thông báo từ cổng thanh toán không hợp lệ nên không thể xử lý lại.',
@@ -92,6 +93,20 @@ export const collectCashPayment = async (paymentPublicId, receivedAmount, idempo
 export const cancelCashPayment = async (paymentPublicId, idempotencyKey) =>
   unwrap(await apiClient.post(
     `/api/employee/payments/${paymentPublicId}/cash/cancel`,
+    {},
+    { headers: { 'Idempotency-Key': idempotencyKey } },
+  ));
+
+export const createCounterQrPayment = async (bookingPublicId, idempotencyKey) =>
+  unwrap(await apiClient.post(
+    '/api/payments',
+    { bookingPublicId, paymentMethod: 'VNPAY' },
+    { headers: { 'Idempotency-Key': idempotencyKey } },
+  ));
+
+export const cancelCounterQrPayment = async (paymentPublicId, idempotencyKey) =>
+  unwrap(await apiClient.post(
+    `/api/payments/${paymentPublicId}/cancel`,
     {},
     { headers: { 'Idempotency-Key': idempotencyKey } },
   ));
