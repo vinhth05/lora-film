@@ -47,7 +47,7 @@ export default function AdminSidebar({
   const normalizedRole = String(user?.role || '').replace(/^ROLE_/, '');
   const can = (...requiredPermissions) =>
     hasPermissionAccess(normalizedRole, permissions, ...requiredPermissions);
-  const isFullAdmin = normalizedRole === 'ADMIN' || permissions.includes('PERM_ROOT_ACCESS');
+  const isFullAdmin = normalizedRole === 'ADMIN';
   const isAccountantOnly = can('PERM_VIEW_FINANCE') && !isFullAdmin;
   const canManageCustomers = can('CUSTOMER_VIEW');
   const canManageEmployees = can('EMPLOYEE_VIEW');
@@ -57,11 +57,13 @@ export default function AdminSidebar({
   const canManageRoles = can('ROLE_VIEW');
   const canManagePermissions = can('PERMISSION_VIEW');
   const canConfigureSystem = can('SYSTEM_CONFIGURATION');
-  const canViewUserAudits = can('USER_AUDIT_VIEW', 'SYSTEM_CONFIGURATION');
+  const canViewAccounts = can('ACCOUNT_VIEW');
+  const canViewAuthAudits = can('AUTH_AUDIT_VIEW');
+  const canViewUserAudits = can('USER_AUDIT_VIEW');
   const hasHumanResourcesAccess = canManageEmployees || canManageDepartments
     || canManagePositions || canManagePayroll;
   const hasSystemAccess = canManageRoles || canManagePermissions
-    || canConfigureSystem || canViewUserAudits;
+    || canConfigureSystem || canViewAccounts || canViewAuthAudits || canViewUserAudits;
   const roleLabel = isAccountantOnly
     ? 'Finance'
     : (isFullAdmin ? 'Quản trị viên' : 'Nhân viên');
@@ -151,9 +153,9 @@ export default function AdminSidebar({
       visible: hasSystemAccess,
       items: [
         ...(canManageRoles ? [{ key: 'roles', label: 'Quản lý vai trò', path: '/admin/roles', icon: ShieldAlert }] : []),
-        ...(canConfigureSystem ? [{ key: 'accounts', label: 'Tài khoản đăng nhập', path: '/admin/accounts', icon: UserCircle }] : []),
+        ...(canViewAccounts ? [{ key: 'accounts', label: 'Tài khoản đăng nhập', path: '/admin/accounts', icon: UserCircle }] : []),
         ...(canManagePermissions ? [{ key: 'permissions', label: 'Quản lý quyền hạn', path: '/admin/permissions', icon: Key }] : []),
-        ...(canConfigureSystem ? [{ key: 'audits', label: 'Nhật ký truy cập', path: '/admin/audits', icon: FileSearch }] : []),
+        ...(canViewAuthAudits ? [{ key: 'audits', label: 'Nhật ký truy cập', path: '/admin/audits', icon: FileSearch }] : []),
         ...(canViewUserAudits ? [{ key: 'user-audits', label: 'Nhật ký nghiệp vụ', path: '/admin/user-audits', icon: FileSearch }] : []),
         ...(isFullAdmin
           ? [

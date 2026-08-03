@@ -55,6 +55,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 if (permissions instanceof Collection<?> values) {
                     values.stream().map(String::valueOf)
                             .filter(value -> value.matches("[A-Za-z0-9_.:-]{1,100}"))
+                            .filter(value -> !value.startsWith("ROLE_")
+                                    && !"PERM_ROOT_ACCESS".equals(value))
                             .map(SimpleGrantedAuthority::new)
                             .forEach(authorities::add);
                 }

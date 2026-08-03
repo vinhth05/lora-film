@@ -36,4 +36,16 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
 			Pageable pageable);
 
 	java.util.List<Account> findAllByRolesId(Long roleId);
+
+	boolean existsByRolesId(Long roleId);
+
+	@Query("""
+			SELECT COUNT(DISTINCT a.id) FROM Account a JOIN a.roles r
+			WHERE r.code = :roleCode
+			  AND a.status = :status
+			  AND a.isEnabled = true
+			  AND a.isDeleted = false
+			""")
+	long countActiveAccountsByRoleCode(@Param("roleCode") String roleCode,
+			@Param("status") AccountStatus status);
 }

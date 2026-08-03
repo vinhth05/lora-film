@@ -101,9 +101,7 @@ export default function EmployeeLayout() {
           {/* Navigation Links List */}
           <nav className="p-4 space-y-1">
             {EMPLOYEE_MENUS.map((menu) => {
-              // ROOT_ACCESS implies all permissions, or check explicit permission
               const hasPerm = !menu.permission ||
-                              user?.permissions?.includes('PERM_ROOT_ACCESS') ||
                               user?.permissions?.includes(menu.permission) ||
                               // Fallback if permissions aren't properly configured yet
                               !user?.permissions || user.permissions.length === 0;

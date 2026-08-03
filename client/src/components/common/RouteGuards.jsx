@@ -60,8 +60,7 @@ export function PermissionRoute({ children, requiredPermissions = [], requireAll
 
     const permissions = user?.permissions || [];
     const normalizedRole = String(user?.role || "").replace(/^ROLE_/, "");
-    const hasSuperAdminAccess = normalizedRole === "ADMIN"
-        || permissions.includes("PERM_ROOT_ACCESS");
+    const hasSuperAdminAccess = normalizedRole === "ADMIN";
     const allowed = hasSuperAdminAccess || requiredPermissions.length === 0 || (
         requireAll
             ? requiredPermissions.every((permission) => permissions.includes(permission))

@@ -5,6 +5,8 @@ import com.project.authservice.entity.Permission;
 import com.project.authservice.exception.DuplicateResourceException;
 import com.project.authservice.exception.ResourceNotFoundException;
 import com.project.authservice.repository.PermissionRepository;
+import com.project.authservice.repository.RoleRepository;
+import com.project.authservice.security.AuthorizationPolicy;
 import com.project.authservice.service.PermissionService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,6 +21,8 @@ public class PermissionServiceImpl implements PermissionService {
     private final PermissionRepository permissionRepository;
     private final com.project.authservice.service.AuditLogService auditLogService;
     private final jakarta.servlet.http.HttpServletRequest request;
+    private final RoleRepository roleRepository;
+    private final AuthorizationPolicy authorizationPolicy;
 
     @Override
     @Transactional(readOnly = true)
@@ -40,6 +44,7 @@ public class PermissionServiceImpl implements PermissionService {
     @Transactional
     public PermissionDto createPermission(PermissionDto request) {
         String code = normalizeCode(request.getCode());
+        authorizationPolicy.assertCustomPermissionCode(code);
         if (permissionRepository.existsByCode(code)) {
             throw new DuplicateResourceException("Permission code already exists: " + code);
         }
@@ -59,6 +64,7 @@ public class PermissionServiceImpl implements PermissionService {
     public PermissionDto updatePermission(Long id, PermissionDto request) {
         Permission permission = permissionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Permission not found"));
+        authorizationPolicy.assertPermissionMutable(permission);
         permission.setName(request.getName().trim());
         permission.setModule(normalizeModule(request.getModule(), permission.getCode()));
         permission.setDescription(trimToNull(request.getDescription()));
@@ -72,6 +78,11 @@ public class PermissionServiceImpl implements PermissionService {
     public void deletePermission(Long id) {
         Permission permission = permissionRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Permission not found"));
+        authorizationPolicy.assertPermissionMutable(permission);
+        if (roleRepository.existsByPermissionsId(permission.getId())) {
+            throw new com.project.authservice.exception.BusinessException(
+                    "Permission is assigned to one or more roles and cannot be deleted");
+        }
         permissionRepository.delete(permission);
         auditLogService.log(null, "DELETE_PERMISSION", this.request);
     }
@@ -83,6 +94,9 @@ public class PermissionServiceImpl implements PermissionService {
                 .name(permission.getName())
                 .module(permission.getModule())
                 .description(permission.getDescription())
+                .systemPermission(authorizationPolicy.isSystemPermission(permission.getCode()))
+                .delegable(authorizationPolicy.canDelegate(permission.getCode()))
+                .riskLevel(authorizationPolicy.riskLevel(permission.getCode()))
                 .build();
     }
 
@@ -104,9 +118,15 @@ public class PermissionServiceImpl implements PermissionService {
         }
         return value.trim();
     }
-    public PermissionServiceImpl(PermissionRepository permissionRepository, com.project.authservice.service.AuditLogService auditLogService, jakarta.servlet.http.HttpServletRequest request) {
+    public PermissionServiceImpl(PermissionRepository permissionRepository,
+                                 com.project.authservice.service.AuditLogService auditLogService,
+                                 jakarta.servlet.http.HttpServletRequest request,
+                                 RoleRepository roleRepository,
+                                 AuthorizationPolicy authorizationPolicy) {
         this.permissionRepository = permissionRepository;
         this.auditLogService = auditLogService;
         this.request = request;
+        this.roleRepository = roleRepository;
+        this.authorizationPolicy = authorizationPolicy;
     }
 }

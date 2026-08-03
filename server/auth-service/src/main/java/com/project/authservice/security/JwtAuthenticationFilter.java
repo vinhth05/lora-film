@@ -44,14 +44,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     String role = jwtUtil.extractRole(token);
                     var permissions = jwtUtil.extractPermissions(token);
                     List<SimpleGrantedAuthority> authorities = new ArrayList<>();
-                    authorities.add(new SimpleGrantedAuthority("ROLE_" + role));
+                    String normalizedRole = role.startsWith("ROLE_") ? role.substring(5) : role;
+                    authorities.add(new SimpleGrantedAuthority("ROLE_" + normalizedRole));
                     permissions.stream()
+                            .filter(permission -> !permission.startsWith("ROLE_")
+                                    && !"PERM_ROOT_ACCESS".equals(permission))
                             .map(SimpleGrantedAuthority::new)
                             .forEach(authorities::add);
-                    if (permissions.contains("PERM_ROOT_ACCESS")
-                            && !"ADMIN".equals(role) && !"ROLE_ADMIN".equals(role)) {
-                        authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
-                    }
                     UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                             username, accountId, authorities);
                     authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));

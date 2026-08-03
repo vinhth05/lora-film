@@ -73,12 +73,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 if (permissionClaim instanceof Collection<?> permissions) {
                     permissions.stream().filter(String.class::isInstance)
                             .map(String.class::cast)
+                            .filter(permission -> !permission.startsWith("ROLE_")
+                                    && !"PERM_ROOT_ACCESS".equals(permission))
                             .map(SimpleGrantedAuthority::new)
                             .forEach(authorities::add);
-                    if (permissions.contains("PERM_ROOT_ACCESS")
-                            && !"ADMIN".equals(role) && !"ROLE_ADMIN".equals(role)) {
-                        authorities.add(new SimpleGrantedAuthority("ROLE_ADMIN"));
-                    }
                 }
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                         accountId, null, authorities);

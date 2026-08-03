@@ -72,7 +72,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 }
 
                 for (String p : permissionsList) {
-                    if (StringUtils.hasText(p)) {
+                    if (isPermissionAuthority(p)) {
                         authorities.add(new SimpleGrantedAuthority(p));
                     }
                 }
@@ -144,5 +144,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             }
         }
         return Collections.emptyList();
+    }
+
+    private boolean isPermissionAuthority(String value) {
+        return StringUtils.hasText(value)
+                && !value.startsWith("ROLE_")
+                && !"PERM_ROOT_ACCESS".equals(value);
     }
 }

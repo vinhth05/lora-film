@@ -122,7 +122,7 @@ describe('route authorization guards', () => {
         expect(screen.getByText('Forbidden page')).toBeInTheDocument();
     });
 
-    it('allows the existing root-access override', () => {
+    it('does not treat a magic permission name as an administrator role', () => {
         useAuth.mockReturnValue({
             isAuthenticated: true,
             isInitializing: false,
@@ -135,7 +135,7 @@ describe('route authorization guards', () => {
             </PermissionRoute>
         );
 
-        expect(screen.getByText('Permission content')).toBeInTheDocument();
+        expect(screen.getByText('Forbidden page')).toBeInTheDocument();
     });
 
     it('allows the built-in administrator role without granular permission claims', () => {
