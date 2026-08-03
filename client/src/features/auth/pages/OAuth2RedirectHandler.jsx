@@ -8,6 +8,10 @@ import {
     PROFILE_COMPLETION_PATH,
     requiresProfileCompletion
 } from '@/features/auth/profileCompletion';
+import {
+    EMPLOYEE_LANDING_PATH,
+    isFrontlineEmployeeRole
+} from '@/features/auth/employeeLanding';
 
 function OAuth2RedirectHandler() {
     const { login } = useAuth();
@@ -55,10 +59,10 @@ function OAuth2RedirectHandler() {
 
                     const loadedProfile = await login(sessionData);
 
-                    if (hasAdminAreaAccess(role, decodedToken.permissions || [])) {
+                    if (isFrontlineEmployeeRole(role)) {
+                        navigate(EMPLOYEE_LANDING_PATH, { replace: true });
+                    } else if (hasAdminAreaAccess(role, decodedToken.permissions || [])) {
                         navigate(getAdminLandingPath(role, decodedToken.permissions || []), { replace: true });
-                    } else if (role === "EMPLOYEE" || role === "STAFF" || role === "ROLE_STAFF") {
-                        navigate("/employee", { replace: true });
                     } else if (requiresProfileCompletion(role, loadedProfile)) {
                         navigate(PROFILE_COMPLETION_PATH, {
                             replace: true,

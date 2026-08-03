@@ -35,6 +35,17 @@ const customerAccessToken = [
   'signature'
 ].join('.');
 
+const employeeAccessToken = [
+  encode({ alg: 'none', typ: 'JWT' }),
+  encode({
+    sub: 'employee@example.com',
+    role: 'ROLE_EMPLOYEE',
+    userId: 18,
+    exp: Math.floor(Date.now() / 1000) + 300
+  }),
+  'signature'
+].join('.');
+
 const renderCallback = entry => render(
   <MemoryRouter initialEntries={[entry]}>
     <Routes>
@@ -42,6 +53,7 @@ const renderCallback = entry => render(
       <Route path="/" element={<div>Home destination</div>} />
       <Route path="/profile" element={<div>Profile destination</div>} />
       <Route path="/admin" element={<div>Admin destination</div>} />
+      <Route path="/employee/ticket-sales" element={<div>Employee ticket sales</div>} />
       <Route path="/login" element={<div>Login destination</div>} />
     </Routes>
   </MemoryRouter>
@@ -92,6 +104,18 @@ describe('OAuth2RedirectHandler', () => {
     expect(login).toHaveBeenCalledWith(expect.objectContaining({
       accessToken: customerAccessToken,
       role: 'CUSTOMER'
+    }));
+  });
+
+  it('redirects an employee login directly to the counter sales page', async () => {
+    renderCallback(
+      `/oauth2/redirect#accessToken=${employeeAccessToken}&refreshToken=refresh-token&expiresIn=900000`
+    );
+
+    expect(await screen.findByText('Employee ticket sales')).toBeInTheDocument();
+    expect(login).toHaveBeenCalledWith(expect.objectContaining({
+      role: 'ROLE_EMPLOYEE',
+      accountId: 18
     }));
   });
 

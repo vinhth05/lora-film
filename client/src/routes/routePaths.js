@@ -16,6 +16,8 @@ export const routePaths = {
   employee: {
     root: '/employee',
     pos: '/employee/pos',
+    ticketSales: '/employee/ticket-sales',
+    concessions: '/employee/concessions',
     checkin: '/employee/checkin',
     schedules: '/employee/schedules',
     employeePayroll: '/employee/payroll',

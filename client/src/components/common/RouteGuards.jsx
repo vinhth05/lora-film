@@ -5,6 +5,10 @@ import {
     PROFILE_COMPLETION_PATH,
     requiresProfileCompletion
 } from "@/features/auth/profileCompletion";
+import {
+    EMPLOYEE_LANDING_PATH,
+    isFrontlineEmployeeRole
+} from "@/features/auth/employeeLanding";
 
 export function PageLoader() {
     return (
@@ -84,6 +88,9 @@ export function AdminRedirectGuard({ children }) {
     }
 
     const normalizedRole = userRole ? userRole.replace(/^ROLE_/, "") : "";
+    if (isAuthenticated && isFrontlineEmployeeRole(normalizedRole) && location.pathname === "/") {
+        return <Navigate to={EMPLOYEE_LANDING_PATH} replace />;
+    }
     if (isAuthenticated && normalizedRole === "ADMIN" && location.pathname === "/") {
         return <Navigate to="/admin" replace />;
     }

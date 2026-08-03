@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Banknote, CheckCircle2, Clock3, Search, Ticket, XCircle } from 'lucide-react';
 import PaymentNoticeModal from '../../components/PaymentNoticeModal';
 import {
@@ -22,7 +22,12 @@ const operationKey = (operation, reference) => {
 };
 
 export default function EmployeeCashPaymentPage() {
-  const [reference, setReference] = useState('');
+  const initialReference = useMemo(
+    () => new URLSearchParams(window.location.search).get('reference') || '',
+    [],
+  );
+  const autoLookupStarted = useRef(false);
+  const [reference, setReference] = useState(initialReference);
   const [booking, setBooking] = useState(null);
   const [payment, setPayment] = useState(null);
   const [receivedAmount, setReceivedAmount] = useState('');
@@ -45,6 +50,30 @@ export default function EmployeeCashPaymentPage() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!initialReference || autoLookupStarted.current) return;
+    autoLookupStarted.current = true;
+    let active = true;
+    setLoading(true);
+    lookupCashBooking(initialReference)
+      .then(result => {
+        if (!active) return;
+        setBooking(result);
+        setPayment(null);
+        setReceivedAmount(String(result.amount || ''));
+      })
+      .catch(error => {
+        if (!active) return;
+        setNotice({ tone: 'danger', title: 'Không thể tải đơn vừa tạo', message: paymentErrorMessage(error) });
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [initialReference]);
 
   const lookup = event => {
     event.preventDefault();
@@ -172,8 +201,14 @@ export default function EmployeeCashPaymentPage() {
                 <Banknote className="h-5 w-5" /> Tạo giao dịch tiền mặt
               </button>
             ) : payment.status === 'SUCCESS' ? (
-              <div className="mt-6 flex items-center gap-3 rounded-xl bg-emerald-500/10 p-4 text-emerald-400">
-                <CheckCircle2 className="h-5 w-5" /> <strong>Đã thu tiền</strong>
+              <div className="mt-6 space-y-3">
+                <div className="flex items-center gap-3 rounded-xl bg-emerald-500/10 p-4 text-emerald-400">
+                  <CheckCircle2 className="h-5 w-5" /> <strong>Đã thu tiền · vé đang được phát hành</strong>
+                </div>
+                <a href="/employee/ticket-sales"
+                  className="block w-full rounded-xl border border-zinc-700 py-3 text-center text-sm font-black text-zinc-200 hover:bg-zinc-800">
+                  Tạo đơn tại quầy mới
+                </a>
               </div>
             ) : payment.status === 'CANCELLED' ? (
               <div className="mt-6 flex items-center gap-3 rounded-xl bg-red-500/10 p-4 text-red-400">

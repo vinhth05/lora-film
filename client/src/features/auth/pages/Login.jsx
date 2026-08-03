@@ -11,6 +11,10 @@ import {
     PROFILE_COMPLETION_PATH,
     requiresProfileCompletion
 } from '@/features/auth/profileCompletion';
+import {
+    EMPLOYEE_LANDING_PATH,
+    isFrontlineEmployeeRole
+} from '@/features/auth/employeeLanding';
 
 function Login() {
     const { login: contextLogin } = useAuth();
@@ -55,10 +59,10 @@ function Login() {
                 // Navigate based on role-specific paths
                 const role = data.data.role;
                 setTimeout(() => {
-                    if (hasAdminAreaAccess(role, getUserPermissions())) {
+                    if (isFrontlineEmployeeRole(role)) {
+                        navigate(EMPLOYEE_LANDING_PATH, { replace: true });
+                    } else if (hasAdminAreaAccess(role, getUserPermissions())) {
                         navigate(getAdminLandingPath(role, getUserPermissions()));
-                    } else if (role === "EMPLOYEE" || role === "STAFF" || role === "ROLE_STAFF") {
-                        navigate("/employee");
                     } else if (requiresProfileCompletion(role, loadedProfile)) {
                         navigate(PROFILE_COMPLETION_PATH, {
                             replace: true,
