@@ -7,6 +7,10 @@ import { getCustomerErrorMessage } from '@/utils/customerErrorMessages';
 import { Mail, Lock, ArrowLeft, Loader2, Eye, EyeOff } from 'lucide-react';
 import { getUserPermissions } from '@/utils/authStorage';
 import { getAdminLandingPath, hasAdminAreaAccess } from '@/features/internal-staff/admin/permissionAccess';
+import {
+    PROFILE_COMPLETION_PATH,
+    requiresProfileCompletion
+} from '@/features/auth/profileCompletion';
 
 function Login() {
     const { login: contextLogin } = useAuth();
@@ -45,7 +49,7 @@ function Login() {
             setIsSubmitting(false);
 
             if (data?.success && data?.data) {
-                await contextLogin({ ...data.data, rememberMe });
+                const loadedProfile = await contextLogin({ ...data.data, rememberMe });
                 setSuccessMessage("Đăng nhập thành công. Đang chuyển hướng...");
 
                 // Navigate based on role-specific paths
@@ -55,6 +59,14 @@ function Login() {
                         navigate(getAdminLandingPath(role, getUserPermissions()));
                     } else if (role === "EMPLOYEE" || role === "STAFF" || role === "ROLE_STAFF") {
                         navigate("/employee");
+                    } else if (requiresProfileCompletion(role, loadedProfile)) {
+                        navigate(PROFILE_COMPLETION_PATH, {
+                            replace: true,
+                            state: {
+                                from: location.state?.from,
+                                profileCompletionRequired: true
+                            }
+                        });
                     } else {
                         const from = location.state?.from;
                         const redirectTo = from?.pathname

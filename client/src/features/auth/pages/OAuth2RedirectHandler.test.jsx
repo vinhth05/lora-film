@@ -40,6 +40,7 @@ const renderCallback = entry => render(
     <Routes>
       <Route path="/oauth2/redirect" element={<OAuth2RedirectHandler />} />
       <Route path="/" element={<div>Home destination</div>} />
+      <Route path="/profile" element={<div>Profile destination</div>} />
       <Route path="/admin" element={<div>Admin destination</div>} />
       <Route path="/login" element={<div>Login destination</div>} />
     </Routes>
@@ -51,7 +52,12 @@ describe('OAuth2RedirectHandler', () => {
 
   beforeEach(() => {
     login.mockReset();
-    login.mockResolvedValue(undefined);
+    login.mockResolvedValue({
+      fullName: 'Customer Example',
+      phoneNumber: '0912345678',
+      birthday: '2000-01-15',
+      gender: 'OTHER'
+    });
     useAuth.mockReturnValue({ login });
   });
 
@@ -87,5 +93,20 @@ describe('OAuth2RedirectHandler', () => {
       accessToken: customerAccessToken,
       role: 'CUSTOMER'
     }));
+  });
+
+  it('redirects an incomplete Google customer profile to the completion form', async () => {
+    login.mockResolvedValue({
+      fullName: 'Customer Example',
+      phoneNumber: null,
+      birthday: null,
+      gender: null
+    });
+
+    renderCallback(
+      `/oauth2/redirect#accessToken=${customerAccessToken}&refreshToken=refresh-token&expiresIn=900000`
+    );
+
+    expect(await screen.findByText('Profile destination')).toBeInTheDocument();
   });
 });

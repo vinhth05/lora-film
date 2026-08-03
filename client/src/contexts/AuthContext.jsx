@@ -14,6 +14,7 @@ import {
 } from '@/utils/authStorage';
 import { getUserProfile } from '@/features/auth/services/userService';
 import { logout as revokeAuthSession, refreshToken as renewAuthSession } from '@/features/auth/services/authService';
+import { isCustomerRole } from '@/features/auth/profileCompletion';
 
 const AuthContext = createContext();
 
@@ -136,9 +137,13 @@ export function AuthProvider({ children }) {
     const storedAccountId = syncSessionState(true);
 
     if (storedAccountId) {
-      // Fire and forget: don't block login transition on profile fetch
-      loadProfile(storedAccountId).catch(() => undefined);
+      const profileRequest = loadProfile(storedAccountId);
+      if (isCustomerRole(authSessionData?.role)) {
+        return profileRequest;
+      }
+      profileRequest.catch(() => undefined);
     }
+    return null;
   }, [loadProfile, syncSessionState]);
 
   const logout = useCallback(async () => {

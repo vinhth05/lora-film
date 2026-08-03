@@ -4,6 +4,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Loader2 } from 'lucide-react';
 import { jwtDecode } from "jwt-decode";
 import { getAdminLandingPath, hasAdminAreaAccess } from '@/features/internal-staff/admin/permissionAccess';
+import {
+    PROFILE_COMPLETION_PATH,
+    requiresProfileCompletion
+} from '@/features/auth/profileCompletion';
 
 function OAuth2RedirectHandler() {
     const { login } = useAuth();
@@ -49,12 +53,17 @@ function OAuth2RedirectHandler() {
                         accountId: decodedToken?.userId
                     };
 
-                    await login(sessionData);
+                    const loadedProfile = await login(sessionData);
 
                     if (hasAdminAreaAccess(role, decodedToken.permissions || [])) {
                         navigate(getAdminLandingPath(role, decodedToken.permissions || []), { replace: true });
                     } else if (role === "EMPLOYEE" || role === "STAFF" || role === "ROLE_STAFF") {
                         navigate("/employee", { replace: true });
+                    } else if (requiresProfileCompletion(role, loadedProfile)) {
+                        navigate(PROFILE_COMPLETION_PATH, {
+                            replace: true,
+                            state: { profileCompletionRequired: true }
+                        });
                     } else {
                         navigate("/", { replace: true });
                     }

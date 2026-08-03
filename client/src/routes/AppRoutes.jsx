@@ -1,6 +1,11 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import ScrollToTop from "@/components/common/ScrollToTop";
-import { PermissionRoute, RoleRoute, AdminRedirectGuard } from "@/components/common/RouteGuards";
+import {
+    PermissionRoute,
+    RoleRoute,
+    AdminRedirectGuard,
+    CustomerProfileCompletionGuard
+} from "@/components/common/RouteGuards";
 import { ADMIN_AREA_PERMISSIONS } from "@/features/internal-staff/admin/permissionAccess";
 
 // Feature Routes
@@ -49,7 +54,13 @@ function AppRoutes() {
             <ScrollToTop />
             <Routes>
                 {/* Public & Customer Routes */}
-                <Route element={<AdminRedirectGuard><MainLayout /></AdminRedirectGuard>}>
+                <Route element={
+                    <AdminRedirectGuard>
+                        <CustomerProfileCompletionGuard>
+                            <MainLayout />
+                        </CustomerProfileCompletionGuard>
+                    </AdminRedirectGuard>
+                }>
                     {authRoutes.map((route, index) => (
                         <Route key={`auth-${index}`} path={route.path} element={route.element} />
                     ))}

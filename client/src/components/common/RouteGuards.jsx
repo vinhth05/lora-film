@@ -1,5 +1,10 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import {
+    isCustomerRole,
+    PROFILE_COMPLETION_PATH,
+    requiresProfileCompletion
+} from "@/features/auth/profileCompletion";
 
 export function PageLoader() {
     return (
@@ -81,6 +86,41 @@ export function AdminRedirectGuard({ children }) {
     const normalizedRole = userRole ? userRole.replace(/^ROLE_/, "") : "";
     if (isAuthenticated && normalizedRole === "ADMIN" && location.pathname === "/") {
         return <Navigate to="/admin" replace />;
+    }
+
+    return children;
+}
+
+export function CustomerProfileCompletionGuard({ children }) {
+    const {
+        isAuthenticated,
+        userRole,
+        isInitializing,
+        profile,
+        profileLoading,
+        profilePending,
+        profileError
+    } = useAuth();
+    const location = useLocation();
+
+    if (!isAuthenticated || !isCustomerRole(userRole)) {
+        return children;
+    }
+
+    if (isInitializing || profileLoading) {
+        return <PageLoader />;
+    }
+
+    const isProfilePage = location.pathname === "/profile";
+    const profileUnavailable = profilePending || profileError;
+    if (!isProfilePage && (profileUnavailable || requiresProfileCompletion(userRole, profile))) {
+        return (
+            <Navigate
+                to={PROFILE_COMPLETION_PATH}
+                state={{ from: location, profileCompletionRequired: true }}
+                replace
+            />
+        );
     }
 
     return children;
