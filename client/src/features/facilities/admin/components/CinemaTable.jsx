@@ -126,7 +126,7 @@ export default function CinemaTable({
                   <th className="py-4 px-6 w-16 text-center">STT</th>
                   <th className="py-4 px-6">TÊN CỤM RẠP</th>
                   <th className="py-4 px-6">ĐỊA CHỈ</th>
-                  <th className="py-4 px-6">HOTLINE</th>
+                  <th className="py-4 px-6">ĐƯỜNG DÂY NÓNG</th>
                   <th className="py-4 px-6 w-44">TRẠNG THÁI</th>
                   <th className="py-4 px-6 w-72 text-right">HÀNH ĐỘNG</th>
                 </tr>

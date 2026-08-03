@@ -26,7 +26,7 @@ function Login() {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     useEffect(() => {
-        document.title = "Đăng Nhập - LoraFilm Ticket Booking";
+        document.title = "Đăng Nhập - Đặt Vé LoraFilm";
     }, []);
 
     const handleSubmit = async (e) => {
@@ -204,7 +204,7 @@ function Login() {
                                 type="button"
                                 className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-500 hover:text-zinc-300 focus:outline-none"
                                 onClick={() => setShowPassword(!showPassword)}
-                                aria-label={showPassword ? "Hide password" : "Show password"}
+                                    aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                                 disabled={isSubmitting}
                             >
                                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

@@ -84,7 +84,7 @@ export default function EmployeeCashPaymentPage() {
     setNotice({
       tone: 'success',
       title: 'Đã ghi nhận thu tiền',
-      message: `Tiền thừa cần trả khách: ${money(result.changeAmount, booking.currency)}. Đơn đang được chuyển sang Booking để phát vé.`,
+      message: `Tiền thừa cần trả khách: ${money(result.changeAmount, booking.currency)}. Đơn đang được chuyển sang hệ thống đặt vé để phát vé.`,
     });
   });
 
@@ -121,7 +121,7 @@ export default function EmployeeCashPaymentPage() {
       {!booking ? (
         <div className="rounded-3xl border border-dashed border-zinc-800 py-20 text-center text-zinc-500">
           <Ticket className="mx-auto mb-4 h-12 w-12" />
-          <p>Thông tin authoritative từ Booking sẽ hiển thị tại đây.</p>
+          <p>Thông tin chính thức từ hệ thống đặt vé sẽ hiển thị tại đây.</p>
         </div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
@@ -202,7 +202,7 @@ export default function EmployeeCashPaymentPage() {
         title={confirm === 'collect' ? 'Xác nhận đã nhận đủ tiền?' : 'Hủy giao dịch tiền mặt?'}
         message={confirm === 'collect'
           ? `Xác nhận đã nhận ${money(receivedAmount, booking?.currency)} và trả khách ${money(change, booking?.currency)} tiền thừa.`
-          : 'Thao tác này chỉ hủy giao dịch tiền mặt chưa thu, không hủy đơn Booking.'}
+          : 'Thao tác này chỉ hủy giao dịch tiền mặt chưa thu, không hủy đơn đặt vé.'}
         tone={confirm === 'collect' ? 'success' : 'danger'}
         confirmLabel={confirm === 'collect' ? 'Xác nhận đã thu' : 'Xác nhận hủy'}
         cancelLabel="Quay lại"

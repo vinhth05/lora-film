@@ -17,7 +17,7 @@ const ERROR_MESSAGES = {
   PAYMENT_EXPIRED: 'Đơn đã hết thời gian thanh toán.',
   BOOKING_NOT_PAYABLE: 'Đơn hiện không thể thanh toán. Vui lòng kiểm tra lại trạng thái đơn.',
   BOOKING_PAYMENT_DEADLINE_EXPIRED: 'Đơn đã hết thời gian giữ ghế.',
-  BOOKING_AMOUNT_NOT_LOCKED: 'Đơn chưa được chốt số tiền thanh toán. Vui lòng tải lại trang checkout.',
+  BOOKING_AMOUNT_NOT_LOCKED: 'Đơn chưa được chốt số tiền thanh toán. Vui lòng tải lại trang thanh toán.',
   BOOKING_SEATS_NOT_HELD: 'Ghế của đơn không còn được giữ. Vui lòng chọn lại ghế.',
   BOOKING_SERVICE_UNAVAILABLE: 'Chưa thể kiểm tra đơn đặt vé lúc này. Vui lòng thử lại sau.',
   CASH_AMOUNT_INSUFFICIENT: 'Số tiền khách đưa chưa đủ để thanh toán.',

@@ -81,7 +81,7 @@ export default function AdminShowtimePricingPage() {
             <p className="mt-3 text-xs text-zinc-400">{line.sourcePolicyName ? `Theo bảng giá: ${line.sourcePolicyName}` : 'Giá nhập trực tiếp cho suất chiếu'}</p>
             <details className="mt-3 text-xs text-zinc-500">
               <summary className="cursor-pointer font-bold">Thông tin kỹ thuật</summary>
-              <dl className="mt-2 space-y-2"><div><dt>Rule</dt><dd className="break-all font-mono">{line.sourceRuleId || '—'}</dd></div><div><dt>Thời điểm chốt giá</dt><dd>{line.resolvedAt || '—'} · {line.resolutionTimezone || '—'}</dd></div></dl>
+              <dl className="mt-2 space-y-2"><div><dt>Quy tắc giá</dt><dd className="break-all font-mono">{line.sourceRuleId || '—'}</dd></div><div><dt>Thời điểm chốt giá</dt><dd>{line.resolvedAt || '—'} · {line.resolutionTimezone || '—'}</dd></div></dl>
             </details>
           </article>
         ))}

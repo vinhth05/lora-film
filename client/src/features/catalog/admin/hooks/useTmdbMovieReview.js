@@ -41,7 +41,7 @@ const isCollectionDiff = diff => (
 
 class TmdbReviewContractError extends Error {
   constructor() {
-    super('Invalid TMDB review response contract');
+    super('Dữ liệu phản hồi từ TMDB không đúng định dạng');
     this.name = 'TmdbReviewContractError';
     this.code = INVALID_REVIEW_CONTRACT;
   }

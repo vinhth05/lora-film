@@ -116,7 +116,7 @@ export default function MovieAdvancedFilters({ query, genres, isOpen, onApply, o
               </select>
             </FilterField>
             <FilterField label="Quốc gia">
-              <input className={inputClass} value={draft.country} onChange={event => updateDraft('country', event.target.value)} placeholder="Ví dụ: Vietnam" />
+              <input className={inputClass} value={draft.country} onChange={event => updateDraft('country', event.target.value)} placeholder="Ví dụ: Việt Nam" />
             </FilterField>
             <FilterField label="Sắp xếp">
               <select className={inputClass} value={draft.sort} onChange={event => updateDraft('sort', event.target.value)}>

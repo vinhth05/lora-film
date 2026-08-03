@@ -20,7 +20,7 @@ export default function StatsPanel({ stats }) {
           <span className="text-white font-bold">{stats.couple}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-zinc-400">DISABLED (Xanh):</span>
+          <span className="text-zinc-400">Ghế hỗ trợ (xanh):</span>
           <span className="text-white font-bold">{stats.disabled}</span>
         </div>
         <div className="flex justify-between border-t border-zinc-900 pt-1.5 mt-1.5 font-bold">

@@ -91,7 +91,7 @@ export default function EmployeePOSPage() {
       const res = await apiClient.post('/api/customer/cart/checkout');
       setCart(res.data.data);
     } catch (err) {
-      alert("Lỗi checkout: " + (err.response?.data?.message || err.message));
+      alert("Không thể thanh toán: " + (err.response?.data?.message || err.message));
     } finally {
       setProcessing(false);
     }

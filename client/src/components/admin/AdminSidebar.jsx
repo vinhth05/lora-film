@@ -64,7 +64,7 @@ export default function AdminSidebar({
     || canConfigureSystem || canViewUserAudits;
   const roleLabel = isAccountantOnly
     ? 'Finance'
-    : (isFullAdmin ? 'Admin' : normalizedRole.replaceAll('_', ' ') || 'Staff');
+    : (isFullAdmin ? 'Quản trị viên' : 'Nhân viên');
   const adminHomePath = getAdminLandingPath(normalizedRole, permissions);
 
   const sections = [
@@ -105,7 +105,7 @@ export default function AdminSidebar({
       label: 'Khuyến mãi',
       visible: isFullAdmin,
       items: [
-        { key: 'promotions', label: 'Promotion Center', path: '/admin/promotions', icon: BadgePercent },
+        { key: 'promotions', label: 'Trung tâm khuyến mãi', path: '/admin/promotions', icon: BadgePercent },
       ],
     },
     {
@@ -120,7 +120,7 @@ export default function AdminSidebar({
     },
     {
       key: 'customers',
-      label: 'Khách hàng & Loyalty',
+        label: 'Khách hàng & thành viên',
       visible: isFullAdmin || canManageCustomers,
       items: [
         ...(canManageCustomers
@@ -205,7 +205,7 @@ export default function AdminSidebar({
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="px-6 py-6 border-b border-zinc-800/60 flex items-center justify-between shrink-0 h-[72px]">
           <Link to={adminHomePath} className="flex items-center gap-2.5 bg-transparent p-0 m-0 shadow-none border-none select-none decoration-none group">
-            <img src="/images/main-logo.png" alt="LoraFilm Icon" className="h-8 w-auto object-contain bg-transparent" />
+            <img src="/images/main-logo.png" alt="Biểu tượng LoraFilm" className="h-8 w-auto object-contain bg-transparent" />
             <span className="text-xl font-black tracking-tight text-white leading-none">
               Lora<span className="text-brand-orange ml-0.5">Film</span>
             </span>

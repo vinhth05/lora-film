@@ -326,7 +326,7 @@ export default function MovieDetailView({ movie, onClose, onOpenEdit }) {
                 <div className="flex justify-between items-center pt-1">
                   <span className="text-zinc-500 font-bold uppercase tracking-wider flex items-center gap-1.5"><Film className="w-3.5 h-3.5" /> Trạng thái</span>
                   <span className={`text-[9px] font-black px-2 py-0.5 rounded border uppercase shadow-sm ${STATUS_COLORS[movie.status] || ''}`}>
-                    {STATUS_LABELS[movie.status] || movie.status}
+                    {STATUS_LABELS[movie.status] || 'Chưa xác định'}
                   </span>
                 </div>
               </div>
@@ -368,13 +368,13 @@ export default function MovieDetailView({ movie, onClose, onOpenEdit }) {
               <div className="bg-zinc-900/40 border border-zinc-800/80 p-5 rounded-3xl space-y-3.5 shadow-xl">
                 <h4 className="text-[10px] font-black text-zinc-500 uppercase tracking-widest flex items-center gap-2 border-b border-zinc-800 pb-2.5">
                   <Play className="w-4 h-4 text-[#ff7a1a] animate-pulse" />
-                  <span>Trailer phim</span>
+                  <span>Đoạn giới thiệu phim</span>
                 </h4>
                 <div className="relative w-full aspect-video rounded-2xl overflow-hidden border border-zinc-800 shadow-2xl bg-black group/trailer-detail">
                   {playDetailTrailer ? (
                     <iframe
                       src={`${embedTrailerUrl}?autoplay=1`}
-                      title={`${movie.title} Official Trailer`}
+                      title={`Đoạn giới thiệu chính thức của ${movie.title}`}
                       className="absolute inset-0 w-full h-full border-none"
                       allow="autoplay; accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen

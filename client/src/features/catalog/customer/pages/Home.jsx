@@ -7,7 +7,7 @@ import InfoSection from "@/features/catalog/customer/components/home/InfoSection
 
 export default function Home() {
     useEffect(() => {
-        document.title = "LoraFilm - He thong dat ve xem phim truc tuyen";
+        document.title = "LoraFilm - Hệ thống đặt vé xem phim trực tuyến";
     }, []);
 
     return (

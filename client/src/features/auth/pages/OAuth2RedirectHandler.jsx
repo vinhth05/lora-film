@@ -32,7 +32,7 @@ function OAuth2RedirectHandler() {
                     const email = decodedToken.sub || "";
                     if (!decodedToken.exp || decodedToken.exp * 1000 <= Date.now()
                         || !decodedToken.userId || !role || !email) {
-                        throw new Error("OAuth2 token is missing required claims");
+                        throw new Error("Phiên đăng nhập không có đủ thông tin cần thiết");
                     }
 
                     const parsedExpiresIn = expiresInStr ? Number.parseInt(expiresInStr, 10) : 3600000;

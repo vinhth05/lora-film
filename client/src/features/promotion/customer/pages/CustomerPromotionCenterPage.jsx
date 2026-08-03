@@ -38,7 +38,7 @@ const contentOf = (payload) =>
 const tabItems = [
   { key: "system", label: "Hệ thống", icon: Globe2 },
   { key: "event", label: "Sự kiện", icon: Gift },
-  { key: "wallet", label: "Ví voucher", icon: WalletCards },
+  { key: "wallet", label: "Ví ưu đãi", icon: WalletCards },
 ];
 
 const walletIdOf = (promotion) =>
@@ -328,7 +328,7 @@ function PromotionCard({
         </button>
       ) : system ? (
         <span className="inline-flex h-9 items-center gap-2 self-center rounded-lg border border-sky-500/25 bg-sky-500/10 px-3 text-xs font-bold text-sky-200">
-          <Globe2 className="h-4 w-4" /> Chọn tại checkout
+          <Globe2 className="h-4 w-4" /> Chọn khi thanh toán
         </span>
       ) : (
         <span className="inline-flex h-9 items-center gap-2 self-center rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-3 text-xs font-bold text-emerald-300">
@@ -393,13 +393,13 @@ function VoucherDetailModal({
             </span>
             <div className="min-w-0">
               <p className="text-[10px] font-black uppercase text-emerald-400">
-                Chi tiết voucher
+                Chi tiết ưu đãi
               </p>
               <h2
                 id="voucher-detail-title"
                 className="mt-1 break-words text-lg font-black text-white"
               >
-                {detail?.name || "Voucher LoraFilm"}
+                {detail?.name || "Ưu đãi LoraFilm"}
               </h2>
             </div>
           </div>
@@ -422,7 +422,7 @@ function VoucherDetailModal({
             <div className="flex min-h-56 flex-col items-center justify-center text-center">
               <AlertCircle className="h-8 w-8 text-amber-400" />
               <p className="mt-3 text-sm font-black text-white">
-                Không thể tải chi tiết voucher
+                Không thể tải chi tiết ưu đãi
               </p>
               <p className="mt-2 max-w-sm text-xs leading-5 text-zinc-500">
                 {error}
@@ -439,10 +439,10 @@ function VoucherDetailModal({
             <div className="flex min-h-56 flex-col items-center justify-center text-center">
               <Gift className="h-8 w-8 text-zinc-700" />
               <p className="mt-3 text-sm font-black text-white">
-                Không tìm thấy voucher
+                Không tìm thấy ưu đãi
               </p>
               <p className="mt-2 max-w-sm text-xs leading-5 text-zinc-500">
-                Voucher có thể đã hết quyền sử dụng hoặc không còn trong ví.
+                Ưu đãi có thể đã hết quyền sử dụng hoặc không còn trong ví.
               </p>
             </div>
           ) : (
@@ -662,7 +662,7 @@ export default function CustomerPromotionCenterPage({ embedded = false }) {
       await load();
       setMessage({
         kind: "success",
-        text: "Voucher đã được thêm vào ví cá nhân.",
+        text: "Ưu đãi đã được thêm vào ví cá nhân.",
       });
       setTab("wallet");
     } catch (error) {
@@ -688,7 +688,7 @@ export default function CustomerPromotionCenterPage({ embedded = false }) {
         setDetail(null);
         setDetailError(
           friendlyPromotionError(error) ||
-            "Voucher không còn trong ví hoặc đã hết quyền sử dụng.",
+            "Ưu đãi không còn trong ví hoặc đã hết quyền sử dụng.",
         );
       } finally {
         setDetailLoading(false);
@@ -730,7 +730,7 @@ export default function CustomerPromotionCenterPage({ embedded = false }) {
               Khuyến mãi của bạn
             </h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">
-              Nhận voucher sự kiện, quản lý ưu đãi cá nhân và kiểm tra nguồn
+              Nhận phiếu ưu đãi sự kiện, quản lý ưu đãi cá nhân và kiểm tra nguồn
               phân phối trước khi đặt vé.
             </p>
           </div>
@@ -790,8 +790,8 @@ export default function CustomerPromotionCenterPage({ embedded = false }) {
         <div className="mt-4 flex items-start gap-2 rounded-lg border border-sky-500/20 bg-sky-500/[0.05] px-3 py-2 text-xs leading-5 text-sky-100">
           <Globe2 className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
           <span>
-            Voucher hệ thống không thuộc ví cá nhân. Bạn có thể chọn voucher phù
-            hợp ở bước checkout, hệ thống sẽ kiểm tra điều kiện trước khi giảm
+            Ưu đãi hệ thống không thuộc ví cá nhân. Bạn có thể chọn ưu đãi phù
+            hợp ở bước thanh toán, hệ thống sẽ kiểm tra điều kiện trước khi giảm
             giá.
           </span>
         </div>
@@ -807,10 +807,10 @@ export default function CustomerPromotionCenterPage({ embedded = false }) {
             <Gift className="h-8 w-8 text-zinc-700" />
             <p className="mt-3 text-sm font-black text-zinc-300">
               {tab === "event"
-                ? "Chưa có voucher sự kiện mới"
+                ? "Chưa có phiếu ưu đãi sự kiện mới"
                 : tab === "system"
                   ? "Chưa có ưu đãi hệ thống đang chạy"
-                  : "Ví voucher cá nhân đang trống"}
+                  : "Ví ưu đãi cá nhân đang trống"}
             </p>
             <p className="mt-1 text-xs text-zinc-600">
               Các ưu đãi hợp lệ sẽ xuất hiện tại đây.

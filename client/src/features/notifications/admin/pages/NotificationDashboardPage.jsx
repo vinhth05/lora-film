@@ -126,7 +126,7 @@ export default function NotificationDashboardPage() {
                             <dd className="font-mono text-xs text-orange-300">{data?.templateRegistry?.branch || 'main'}</dd>
                         </div>
                         <div className="flex items-center justify-between gap-4">
-                            <dt className="text-zinc-500">HEAD</dt>
+                            <dt className="text-zinc-500">Phiên bản hiện tại</dt>
                             <dd className="font-mono text-xs text-zinc-300">{shortSha(data?.templateRegistry?.headCommit)}</dd>
                         </div>
                     </dl>

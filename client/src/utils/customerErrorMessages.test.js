@@ -25,4 +25,18 @@ describe('customer error messages', () => {
     expect(getCustomerErrorMessage({ code: 'ERR_NETWORK' }))
       .toContain('Không thể kết nối');
   });
+
+  it('hides technical details even when the message starts in Vietnamese', () => {
+    expect(getCustomerErrorMessage(
+      { message: 'Không thể lưu dữ liệu: SQL constraint duplicate entry' },
+      'Không thể lưu thông tin.'
+    )).toBe('Không thể lưu thông tin.');
+  });
+
+  it('provides a Vietnamese message for common HTTP errors', () => {
+    expect(getCustomerErrorMessage({ response: { status: 409 } }))
+      .toContain('Dữ liệu vừa thay đổi');
+    expect(getCustomerErrorMessage({ response: { status: 503 } }))
+      .toContain('tạm thời gián đoạn');
+  });
 });

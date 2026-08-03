@@ -193,7 +193,7 @@ export default function CustomerProfileView({
 
   // Calculate membership progress milestones from Score Service API
   const currentRank = useMemo(() => {
-    return scoreData?.currentTier?.tierName || "Silver Member";
+    return scoreData?.currentTier?.tierName || "Thành viên Bạc";
   }, [scoreData]);
 
   const membershipProgress = useMemo(() => {
@@ -502,7 +502,7 @@ export default function CustomerProfileView({
                     <div className="flex justify-between items-center text-[9px] text-zinc-500 font-bold pt-1.5">
                       <div className="text-left">
                         <span className="block text-white">0đ</span>
-                        <span>Standard</span>
+                        <span>Tiêu chuẩn</span>
                       </div>
                       <div className="text-center">
                         <span
@@ -887,7 +887,7 @@ export default function CustomerProfileView({
                           ƯU ĐÃI CỦA BẠN
                         </h3>
                         <p className="text-zinc-500 text-[10px]">
-                          Danh sách voucher và quà tặng đang có hiệu lực sử dụng
+                          Danh sách ưu đãi và quà tặng đang có hiệu lực sử dụng
                         </p>
                       </div>
 
@@ -1068,7 +1068,7 @@ export default function CustomerProfileView({
                     {hasImageSource(tempAvatarUrl) ? (
                       <img
                         src={tempAvatarUrl}
-                        alt="Preview avatar"
+                        alt="Xem trước ảnh đại diện"
                         className="w-full h-full object-cover"
                         onError={(e) => {
                           e.target.onerror = null;

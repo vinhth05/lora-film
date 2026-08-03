@@ -106,7 +106,7 @@ export default function AdminScoreViewerPage() {
               type="text"
               value={searchId}
               onChange={(e) => setSearchId(e.target.value)}
-              placeholder="Nhập Account ID (hoặc UUID tài khoản khách hàng)..."
+              placeholder="Nhập mã tài khoản (hoặc UUID tài khoản khách hàng)..."
               className="w-full bg-black/20 border border-zinc-800/80 focus:border-brand-orange/50 rounded-2xl py-3.5 pl-12 pr-4 text-xs font-bold text-white focus:outline-none transition-colors shadow-inner"
             />
           </div>
@@ -155,10 +155,10 @@ export default function AdminScoreViewerPage() {
                 <span className="text-4xl md:text-5xl font-black text-white tracking-tighter">
                   {(userScore.currentPoints ?? 0).toLocaleString('vi-VN')}
                 </span>
-                <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest pb-1.5">PTS</span>
+                <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest pb-1.5">ĐIỂM</span>
               </div>
               <div className="mt-5 pt-5 border-t border-zinc-800/50 text-[11px] text-zinc-500 flex items-center justify-between font-medium tracking-wide">
-                <span>Account ID</span>
+                <span>Mã tài khoản</span>
                 <span className="font-mono font-bold text-zinc-300">{userScore.accountId}</span>
               </div>
             </div>
@@ -174,7 +174,7 @@ export default function AdminScoreViewerPage() {
                 <span className="text-4xl md:text-5xl font-black text-white tracking-tighter">
                   {(userScore.accumulatedPoints ?? 0).toLocaleString('vi-VN')}
                 </span>
-                <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest pb-1.5">PTS</span>
+                <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest pb-1.5">ĐIỂM</span>
               </div>
               <div className="mt-5 pt-5 border-t border-zinc-800/50 text-[11px] text-zinc-500 flex flex-wrap items-center justify-between gap-2 font-medium tracking-wide">
                 <div className="flex items-center gap-1.5">
@@ -200,7 +200,7 @@ export default function AdminScoreViewerPage() {
               </div>
               <div className="mt-6 relative z-10">
                 <span className="text-3xl font-black text-amber-400 tracking-tighter block mb-1">
-                  {userScore.currentTier?.tierName || 'Silver Member'}
+                  {userScore.currentTier?.tierName || 'Thành viên Bạc'}
                 </span>
                 <span className="text-[11px] text-zinc-400 font-medium tracking-wide block">
                   Hoàn điểm <strong className="text-amber-300">{Math.round((userScore.currentTier?.earningRate || 0.05) * 100)}%</strong> giá trị giao dịch
