@@ -19,6 +19,7 @@ import {
   announceNotificationChange,
   notificationCustomerService
 } from '../services/notificationCustomerService';
+import { getNotificationErrorMessage } from '../../shared/notificationPresentation';
 
 const PAGE_SIZE = 10;
 
@@ -189,7 +190,10 @@ export default function CustomerNotificationCenter() {
     try {
       setPageData(await notificationCustomerService.list({ page, size: PAGE_SIZE }));
     } catch (requestError) {
-      setError(requestError?.message || 'Không thể tải thông báo lúc này.');
+      setError(getNotificationErrorMessage(
+        requestError,
+        'Không thể tải thông báo lúc này. Vui lòng thử lại sau.'
+      ));
     } finally {
       setLoading(false);
     }
@@ -214,7 +218,10 @@ export default function CustomerNotificationCenter() {
       }));
       announceNotificationChange();
     } catch (requestError) {
-      setError(requestError?.message || 'Không thể đánh dấu đã đọc.');
+      setError(getNotificationErrorMessage(
+        requestError,
+        'Không thể đánh dấu thông báo đã đọc. Vui lòng thử lại.'
+      ));
     }
   };
 
