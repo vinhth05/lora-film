@@ -3,6 +3,7 @@ package com.project.userservice.kafka;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.kafka.support.Acknowledgment;
 import org.springframework.stereotype.Service;
 
 import com.project.userservice.dto.RegistrationValidationRequestedEvent;
@@ -31,7 +32,7 @@ public class RegistrationValidationRequestedConsumer {
     }
 
     @KafkaListener(topics = "${app.kafka.topic.registration-validation-requested}", groupId = "user-service-validation-group")
-    public void consume(String message) {
+    public void consume(String message, Acknowledgment acknowledgment) {
         try {
             RegistrationValidationRequestedEvent event = objectMapper.readValue(message, RegistrationValidationRequestedEvent.class);
             RegistrationValidationRequestedPayload payload = event.getData();
@@ -48,14 +49,17 @@ public class RegistrationValidationRequestedConsumer {
         if (phoneExists && cccdExists) {
             log.warn("Validation failed: phoneNumber and CCCD already exist in DB for requestId={}", requestId);
             eventPublisher.publishRegistrationValidationResult(requestId, "FAILED", "PHONE_NUMBER_AND_CCCD_ALREADY_EXIST", null);
+            acknowledgment.acknowledge();
             return;
         } else if (phoneExists) {
             log.warn("Validation failed: phoneNumber already exists in DB for requestId={}", requestId);
             eventPublisher.publishRegistrationValidationResult(requestId, "FAILED", "PHONE_NUMBER_ALREADY_EXISTS", null);
+            acknowledgment.acknowledge();
             return;
         } else if (cccdExists) {
             log.warn("Validation failed: CCCD already exists in DB for requestId={}", requestId);
             eventPublisher.publishRegistrationValidationResult(requestId, "FAILED", "CCCD_ALREADY_EXISTS", null);
+            acknowledgment.acknowledge();
             return;
         }
 
@@ -67,12 +71,14 @@ public class RegistrationValidationRequestedConsumer {
         if (!reservationResult.isSuccess()) {
             log.warn("Validation failed: phoneNumber or CCCD is already reserved in Redis for requestId={}", requestId);
             eventPublisher.publishRegistrationValidationResult(requestId, "FAILED", reservationResult.getErrorCode(), reservationResult.getRetryAfterSeconds());
+            acknowledgment.acknowledge();
             return;
         }
 
         // 3. Publish SUCCESS
         log.info("Validation successful, reservations made for requestId={}", requestId);
         eventPublisher.publishRegistrationValidationResult(requestId, "SUCCESS", null, null);
+        acknowledgment.acknowledge();
         } catch (Exception e) {
             log.error("Failed to process REGISTRATION_VALIDATION_REQUESTED event", e);
             throw new IllegalStateException("Registration validation event processing failed", e);
