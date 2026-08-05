@@ -825,6 +825,9 @@ public class AuthServiceImpl implements AuthService {
 	private Set<String> permissionCodes(Role role) {
 		return role.getPermissions().stream()
 				.map(com.project.authservice.entity.Permission::getCode)
+				.filter(code -> code != null
+						&& !code.startsWith("ROLE_")
+						&& !"PERM_ROOT_ACCESS".equals(code))
 				.collect(java.util.stream.Collectors.toUnmodifiableSet());
 	}
 

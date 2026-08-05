@@ -30,6 +30,22 @@ describe('booking error messages', () => {
     expect(message).not.toContain('idempotency');
   });
 
+  it('does not describe an internal promotion failure as an employee permission error', () => {
+    const message = getBookingErrorMessage({
+      response: {
+        status: 403,
+        data: {
+          errorCode: 'PROMOTION_REJECTED',
+          message: 'ERR_403_FORBIDDEN: Invalid internal service identity'
+        }
+      }
+    });
+
+    expect(message).toContain('chốt giá');
+    expect(message).not.toContain('quyền');
+    expect(message).not.toContain('internal service identity');
+  });
+
   it('translates the server-side single-seat-gap rejection', () => {
     expect(getBookingErrorMessage({
       errorCode: 'SEAT_SINGLE_GAP_NOT_ALLOWED',

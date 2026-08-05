@@ -17,7 +17,7 @@ const ERROR_MESSAGES = {
   PAYMENT_EXPIRED: 'Đơn đã hết thời gian thanh toán.',
   BOOKING_NOT_PAYABLE: 'Đơn hiện không thể thanh toán. Vui lòng kiểm tra lại trạng thái đơn.',
   BOOKING_PAYMENT_DEADLINE_EXPIRED: 'Đơn đã hết thời gian giữ ghế.',
-  BOOKING_AMOUNT_NOT_LOCKED: 'Đơn chưa được chốt số tiền thanh toán. Vui lòng tải lại trang checkout.',
+  BOOKING_AMOUNT_NOT_LOCKED: 'Đơn chưa được chốt số tiền thanh toán. Vui lòng tải lại trang thanh toán.',
   BOOKING_SEATS_NOT_HELD: 'Ghế của đơn không còn được giữ. Vui lòng chọn lại ghế.',
   BOOKING_SERVICE_UNAVAILABLE: 'Chưa thể kiểm tra đơn đặt vé lúc này. Vui lòng thử lại sau.',
   CASH_AMOUNT_INSUFFICIENT: 'Số tiền khách đưa chưa đủ để thanh toán.',
@@ -31,6 +31,7 @@ const ERROR_MESSAGES = {
   PAYMENT_AMOUNT_MISMATCH: 'Số tiền từ cổng thanh toán không khớp với đơn. Giao dịch đã được chuyển sang đối soát.',
   IDEMPOTENCY_CONFLICT: 'Yêu cầu này đã được dùng cho một thao tác khác. Vui lòng thử lại.',
   IDEMPOTENCY_KEY_REUSED: 'Yêu cầu này đã được dùng cho một thao tác khác. Vui lòng thử lại.',
+  IDEMPOTENCY_KEY_REQUIRED: 'Giao dịch đang thiếu mã chống xử lý trùng. Vui lòng tải lại trang.',
   PROVIDER_EVENT_CONFLICT: 'Kết quả từ cổng thanh toán có mâu thuẫn và đang được đối soát.',
   PAYMENT_RECONCILIATION_REQUIRED: 'Giao dịch đang cần đối soát. Nhân viên sẽ kiểm tra kết quả thanh toán.',
   WEBHOOK_SIGNATURE_INVALID: 'Thông báo từ cổng thanh toán không hợp lệ nên không thể xử lý lại.',
@@ -92,6 +93,20 @@ export const collectCashPayment = async (paymentPublicId, receivedAmount, idempo
 export const cancelCashPayment = async (paymentPublicId, idempotencyKey) =>
   unwrap(await apiClient.post(
     `/api/employee/payments/${paymentPublicId}/cash/cancel`,
+    {},
+    { headers: { 'Idempotency-Key': idempotencyKey } },
+  ));
+
+export const createCounterQrPayment = async (bookingPublicId, idempotencyKey) =>
+  unwrap(await apiClient.post(
+    '/api/payments',
+    { bookingPublicId, paymentMethod: 'VNPAY' },
+    { headers: { 'Idempotency-Key': idempotencyKey } },
+  ));
+
+export const cancelCounterQrPayment = async (paymentPublicId, idempotencyKey) =>
+  unwrap(await apiClient.post(
+    `/api/payments/${paymentPublicId}/cancel`,
     {},
     { headers: { 'Idempotency-Key': idempotencyKey } },
   ));

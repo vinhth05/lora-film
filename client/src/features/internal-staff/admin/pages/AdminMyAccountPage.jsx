@@ -159,7 +159,7 @@ export default function AdminMyAccountPage() {
   ]), []);
 
   useEffect(() => {
-    document.title = 'Tài khoản của tôi - LoraFilm Admin';
+    document.title = 'Tài khoản của tôi - Quản trị LoraFilm';
   }, []);
 
   useEffect(() => {

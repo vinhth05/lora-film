@@ -1,5 +1,9 @@
 import axios from "axios";
 import { getAuthToken, getRefreshToken, setAuthData, clearAuthData } from "@/utils/authStorage";
+import {
+    getCustomerErrorMessage,
+    isUserSafeVietnameseMessage
+} from "@/utils/customerErrorMessages";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8080";
 
@@ -132,14 +136,41 @@ apiClient.interceptors.response.use(
             }
         }
 
-        // Preserve original AxiosError structure but attach standard response data
+        // Keep technical data available for internal branching, but make every
+        // commonly displayed message safe and understandable for end users.
         if (error.response && error.response.data) {
             const responseData = error.response.data;
+            Object.defineProperty(error, "technicalData", {
+                value: responseData,
+                configurable: true
+            });
             error.status = error.response.status;
             if (typeof responseData === "object") {
-                Object.assign(error, responseData);
+                const sanitizeMessages = (items) => Array.isArray(items)
+                    ? items.map((item) => ({
+                        ...item,
+                        message: isUserSafeVietnameseMessage(item?.message)
+                            ? item.message
+                            : "Giá trị này chưa hợp lệ."
+                    }))
+                    : items;
+                const safeResponseData = {
+                    ...responseData,
+                    message: getCustomerErrorMessage(error),
+                    details: sanitizeMessages(responseData.details),
+                    fieldErrors: sanitizeMessages(responseData.fieldErrors)
+                };
+                if (responseData.data && typeof responseData.data === "object") {
+                    safeResponseData.data = {
+                        ...responseData.data,
+                        fieldErrors: sanitizeMessages(responseData.data.fieldErrors)
+                    };
+                }
+                error.response.data = safeResponseData;
+                Object.assign(error, safeResponseData);
             } else {
-                error.message = String(responseData) || error.message;
+                error.message = getCustomerErrorMessage(error);
+                error.response.data = error.message;
             }
         }
         return Promise.reject(error);

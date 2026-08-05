@@ -183,7 +183,7 @@ export default function CinemaEditView({ cinemaPublicId, onCancel, onSubmit, tri
     e.preventDefault();
 
     if (formData.status !== 'ACTIVE') {
-      triggerToast?.('Không thể lập lịch đóng cửa khẩn cấp! Cụm rạp phải ở trạng thái Đang hoạt động (ACTIVE) mới có thể thực hiện thao tác này.', 'error');
+      triggerToast?.('Không thể lập lịch đóng cửa khẩn cấp! Cụm rạp phải ở trạng thái đang hoạt động mới có thể thực hiện thao tác này.', 'error');
       return;
     }
 
@@ -344,11 +344,11 @@ export default function CinemaEditView({ cinemaPublicId, onCancel, onSubmit, tri
                   onChange={e => setFormData({ ...formData, status: e.target.value })}
                   className="w-full bg-zinc-950 border border-zinc-800 focus:border-orange-500/40 rounded-xl py-2.5 px-3 text-xs text-zinc-100 focus:outline-none transition-colors cursor-pointer"
                 >
-                  <option value="DRAFT">Nháp / Chờ duyệt (DRAFT)</option>
-                  <option value="ACTIVE">Đang Hoạt Động (ACTIVE)</option>
+                  <option value="DRAFT">Nháp / Chờ duyệt</option>
+                  <option value="ACTIVE">Đang hoạt động</option>
                   <option value="MAINTENANCE">Đang Bảo Trì (MAINTENANCE)</option>
                   <option value="TEMPORARILY_CLOSED">Tạm Thời Đóng Cửa (TEMPORARILY_CLOSED)</option>
-                  <option value="INACTIVE">Ngưng Hoạt Động (INACTIVE)</option>
+                  <option value="INACTIVE">Ngưng hoạt động</option>
                   <option value="PERMANENTLY_CLOSED">Đóng Cửa Vĩnh Viễn (PERMANENTLY_CLOSED)</option>
                 </select>
               </div>

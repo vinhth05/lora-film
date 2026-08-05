@@ -406,7 +406,7 @@ export default function MovieDetailPage() {
       {trailer && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm" onClick={() => setTrailer(null)}>
           <div className="relative aspect-video w-full max-w-4xl" onClick={event => event.stopPropagation()}>
-            <button onClick={() => setTrailer(null)} aria-label="Đóng trailer" className={`absolute right-3 top-3 z-10 rounded-full bg-black/80 p-2 text-white ${focus}`}><X /></button>
+            <button onClick={() => setTrailer(null)} aria-label="Đóng đoạn giới thiệu phim" className={`absolute right-3 top-3 z-10 rounded-full bg-black/80 p-2 text-white ${focus}`}><X /></button>
             <iframe src={`${trailer}?autoplay=1`} title={`Trailer ${movie.title}`} className="h-full w-full rounded-2xl border border-white/10" allow="autoplay; encrypted-media" allowFullScreen />
           </div>
         </div>

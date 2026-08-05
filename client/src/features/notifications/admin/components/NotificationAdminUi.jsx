@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import { AlertTriangle, Inbox, LoaderCircle } from 'lucide-react';
+import { getNotificationStatusLabel } from '../../shared/notificationPresentation';
 
 export function PageHeading({ eyebrow, title, description, actions }) {
     return (
@@ -14,7 +15,7 @@ export function PageHeading({ eyebrow, title, description, actions }) {
     );
 }
 
-export function LoadingState({ label = 'Loading notification data…' }) {
+export function LoadingState({ label = 'Đang tải dữ liệu thông báo…' }) {
     return (
         <div className="flex min-h-64 flex-col items-center justify-center rounded-3xl border border-zinc-800 bg-zinc-900/40 text-zinc-400">
             <LoaderCircle className="mb-3 h-6 w-6 animate-spin text-orange-400" />
@@ -23,15 +24,15 @@ export function LoadingState({ label = 'Loading notification data…' }) {
     );
 }
 
-export function ErrorState({ message, onRetry }) {
+export function ErrorState({ message, onRetry, title = 'Không thể tải dữ liệu thông báo' }) {
     return (
         <div className="flex min-h-64 flex-col items-center justify-center rounded-3xl border border-red-500/20 bg-red-500/5 px-6 text-center">
             <AlertTriangle className="mb-3 h-7 w-7 text-red-400" />
-            <h2 className="text-base font-bold text-white">Unable to load notification data</h2>
+            <h2 className="text-base font-bold text-white">{title}</h2>
             <p className="mt-2 max-w-xl text-sm text-zinc-400">{message}</p>
             {onRetry && (
                 <button type="button" onClick={onRetry} className="mt-5 rounded-xl bg-white px-4 py-2 text-xs font-bold text-zinc-950">
-                    Try again
+                    Thử lại
                 </button>
             )}
         </div>
@@ -53,13 +54,21 @@ const statusStyles = {
     SENT: 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300',
     COMPLETED: 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300',
     PUBLISHED: 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300',
+    AVAILABLE: 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300',
+    VALID: 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300',
     FAILED: 'border-red-400/20 bg-red-400/10 text-red-300',
     DEAD_LETTERED: 'border-red-400/20 bg-red-400/10 text-red-300',
+    UNAVAILABLE: 'border-red-400/20 bg-red-400/10 text-red-300',
+    INVALID: 'border-red-400/20 bg-red-400/10 text-red-300',
     RETRY_SCHEDULED: 'border-amber-400/20 bg-amber-400/10 text-amber-300',
+    PARTIALLY_FAILED: 'border-amber-400/20 bg-amber-400/10 text-amber-300',
     PROCESSING: 'border-sky-400/20 bg-sky-400/10 text-sky-300',
     PENDING: 'border-sky-400/20 bg-sky-400/10 text-sky-300',
+    ACCEPTED: 'border-sky-400/20 bg-sky-400/10 text-sky-300',
     DRAFT: 'border-violet-400/20 bg-violet-400/10 text-violet-300',
     ARCHIVED: 'border-zinc-500/30 bg-zinc-500/10 text-zinc-400',
+    CANCELLED: 'border-zinc-500/30 bg-zinc-500/10 text-zinc-400',
+    SUPPRESSED: 'border-zinc-500/30 bg-zinc-500/10 text-zinc-400',
 };
 
 export function StatusPill({ value }) {
@@ -68,7 +77,7 @@ export function StatusPill({ value }) {
         <span className={`inline-flex rounded-full border px-2.5 py-1 text-[10px] font-black uppercase tracking-wider ${
             statusStyles[normalized] || 'border-zinc-700 bg-zinc-800 text-zinc-300'
         }`}>
-            {normalized.replaceAll('_', ' ')}
+            {getNotificationStatusLabel(normalized)}
         </span>
     );
 }

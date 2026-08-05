@@ -136,7 +136,7 @@ export default function AdminScoreReconciliationPage() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-zinc-800/50 text-[10px] font-black tracking-widest text-zinc-500 uppercase">
-                <th className="py-4 px-4">ID</th>
+                <th className="py-4 px-4">Mã</th>
                 <th className="py-4 px-4">Mã Batch Code</th>
                 <th className="py-4 px-4">Thời gian chạy</th>
                 <th className="py-4 px-4 text-right">Tổng user</th>
@@ -203,8 +203,8 @@ export default function AdminScoreReconciliationPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-zinc-800/50 text-[10px] font-black tracking-widest text-zinc-500 uppercase">
-                  <th className="py-4 px-4">ID</th>
-                  <th className="py-4 px-4">User ID</th>
+                  <th className="py-4 px-4">Mã</th>
+                  <th className="py-4 px-4">Mã khách hàng</th>
                   <th className="py-4 px-4 text-right">Số dư Ledger</th>
                   <th className="py-4 px-4 text-right">Số dư Cache</th>
                   <th className="py-4 px-4 text-right">Lệch Balance</th>

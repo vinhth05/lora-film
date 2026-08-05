@@ -11,6 +11,7 @@ import com.project.authservice.service.AccountService;
 import com.project.authservice.service.AuditLogService;
 import com.project.authservice.service.AuthOutboxService;
 import com.project.authservice.service.CredentialRevocationService;
+import com.project.authservice.security.AuthorizationPolicy;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +29,7 @@ public class AccountServiceImpl implements AccountService {
     private final AuthOutboxService authOutboxService;
     private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
     private final com.project.authservice.event.publisher.AuthAccountEventPublisher eventPublisher;
+    private final AuthorizationPolicy authorizationPolicy;
 
     @Override
     @Transactional(readOnly = true)
@@ -58,8 +60,12 @@ public class AccountServiceImpl implements AccountService {
     public AccountDto updateAccountStatus(Long id, AccountStatus status) {
         Account account = accountRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Account not found"));
+        assertNotSelf(id, "You cannot change the status of your own account");
         if (Boolean.TRUE.equals(account.getIsDeleted()) && status != AccountStatus.DELETED) {
             throw new com.project.authservice.exception.BusinessException("Deleted account cannot be reactivated");
+        }
+        if (isActiveAdministrator(account) && status != AccountStatus.ACTIVE) {
+            assertAnotherActiveAdministratorExists();
         }
         account.setAccountStatus(status);
         if (status == AccountStatus.DELETED) {
@@ -85,9 +91,14 @@ public class AccountServiceImpl implements AccountService {
                 
         Role role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new ResourceNotFoundException("Role not found"));
-                
+
+        assertNotSelf(id, "You cannot change your own role");
+        authorizationPolicy.assertCanAssign(role);
         if (account.getRole() != null && account.getRole().getId().equals(role.getId())) {
             throw new com.project.authservice.exception.BusinessException("Role is already assigned to this account");
+        }
+        if (isActiveAdministrator(account) && !"ADMIN".equalsIgnoreCase(role.getCode())) {
+            assertAnotherActiveAdministratorExists();
         }
                 
         account.setRole(role);
@@ -127,7 +138,7 @@ public class AccountServiceImpl implements AccountService {
             throw new com.project.authservice.exception.BusinessException("Email is already registered");
         }
 
-        Role role = roleRepository.findByRoleName("EMPLOYEE")
+        Role role = roleRepository.findByCode("EMPLOYEE")
                 .orElseThrow(() -> new ResourceNotFoundException("Role EMPLOYEE not found"));
 
         Account account = new Account();
@@ -162,12 +173,40 @@ public class AccountServiceImpl implements AccountService {
                 sort);
     }
 
+    private void assertNotSelf(Long targetAccountId, String message) {
+        Long actorAccountId = authorizationPolicy.currentAccountId();
+        if (actorAccountId != null && actorAccountId.equals(targetAccountId)) {
+            throw new com.project.authservice.exception.BusinessException(message);
+        }
+    }
+
+    private boolean isAdministrator(Account account) {
+        return account.getRoles() != null && account.getRoles().stream().anyMatch(role ->
+                "ADMIN".equalsIgnoreCase(role.getCode())
+                        || (role.getCode() == null && "ADMIN".equalsIgnoreCase(role.getRoleName())));
+    }
+
+    private boolean isActiveAdministrator(Account account) {
+        return isAdministrator(account)
+                && account.getAccountStatus() == AccountStatus.ACTIVE
+                && Boolean.TRUE.equals(account.getIsEnabled())
+                && !Boolean.TRUE.equals(account.getIsDeleted());
+    }
+
+    private void assertAnotherActiveAdministratorExists() {
+        if (accountRepository.countActiveAccountsByRoleCode("ADMIN", AccountStatus.ACTIVE) <= 1) {
+            throw new com.project.authservice.exception.BusinessException(
+                    "The last active administrator cannot be demoted, locked, or deleted");
+        }
+    }
+
     public AccountServiceImpl(AccountRepository accountRepository, RoleRepository roleRepository,
                               AuditLogService auditLogService, HttpServletRequest servletRequest,
                               CredentialRevocationService credentialRevocationService,
                               AuthOutboxService authOutboxService,
                               org.springframework.security.crypto.password.PasswordEncoder passwordEncoder,
-                              com.project.authservice.event.publisher.AuthAccountEventPublisher eventPublisher) {
+                              com.project.authservice.event.publisher.AuthAccountEventPublisher eventPublisher,
+                              AuthorizationPolicy authorizationPolicy) {
         this.accountRepository = accountRepository;
         this.roleRepository = roleRepository;
         this.auditLogService = auditLogService;
@@ -176,5 +215,6 @@ public class AccountServiceImpl implements AccountService {
         this.authOutboxService = authOutboxService;
         this.passwordEncoder = passwordEncoder;
         this.eventPublisher = eventPublisher;
+        this.authorizationPolicy = authorizationPolicy;
     }
 }

@@ -1,3 +1,8 @@
+import {
+  getCustomerErrorMessage,
+  isUserSafeVietnameseMessage,
+} from '@/utils/customerErrorMessages';
+
 export const CAMPAIGN_STATUSES = [
   "DRAFT",
   "SCHEDULED",
@@ -41,31 +46,31 @@ export const ACTION_TYPES = ["PERCENTAGE", "FIXED_AMOUNT", "FULL_DISCOUNT"];
 export const PROMOTION_MODELS = {
   AUTO: {
     key: "system",
-    label: "Voucher hệ thống",
+    label: "Ưu đãi hệ thống",
     shortLabel: "Hệ thống",
     description:
-      "Hiển thị trong bước checkout để khách hàng chọn, không cần nhận trước vào ví.",
+      "Hiển thị trong bước thanh toán để khách hàng chọn, không cần nhận trước vào ví.",
   },
   VOUCHER: {
     key: "event",
-    label: "Voucher sự kiện",
+    label: "Phiếu ưu đãi sự kiện",
     shortLabel: "Cần nhận",
     description:
       "Hiển thị công khai tại sự kiện. Khách hàng cần nhận vào ví trước khi dùng.",
   },
   COUPON: {
     key: "coupon",
-    label: "Coupon theo khách hàng",
+    label: "Mã ưu đãi theo khách hàng",
     shortLabel: "Cấp riêng",
     description:
-      "Mã được tạo tự động, cấp riêng cho khách hàng và chỉ dùng khi tự nhập tại checkout.",
+      "Mã được tạo tự động, cấp riêng cho khách hàng và chỉ dùng khi tự nhập lúc thanh toán.",
   },
 };
 
 export const promotionLabels = {
-  COUPON: "Coupon theo khách hàng",
-  VOUCHER: "Voucher sự kiện",
-  AUTO: "Voucher hệ thống",
+  COUPON: "Mã ưu đãi theo khách hàng",
+  VOUCHER: "Phiếu ưu đãi sự kiện",
+  AUTO: "Ưu đãi hệ thống",
   DRAFT: "Đang soạn",
   SCHEDULED: "Đã lên lịch",
   ACTIVE: "Đang áp dụng",
@@ -100,7 +105,7 @@ export const promotionLabels = {
 };
 
 export const labelFor = (value) =>
-  promotionLabels[value] || value || "Chưa xác định";
+  promotionLabels[value] || "Chưa xác định";
 
 export const promotionModelFor = (type) =>
   PROMOTION_MODELS[type] || {
@@ -112,16 +117,16 @@ export const promotionModelFor = (type) =>
 
 export const promotionSourceLabel = (promotion) => {
   if (promotion?.promotionType === "AUTO")
-    return "Voucher hệ thống - chọn tại checkout";
+    return "Ưu đãi hệ thống - chọn khi thanh toán";
   if (
     promotion?.source === "PUBLIC_EVENT" ||
     promotion?.ownershipType === "CLAIMABLE"
   ) {
-    return "Voucher sự kiện - chưa thuộc ví";
+    return "Phiếu ưu đãi sự kiện - chưa thuộc ví";
   }
   if (promotion?.promotionType === "COUPON")
-    return "Coupon cấp riêng, dùng bằng mã tại checkout";
-  return "Voucher cá nhân trong ví";
+    return "Mã ưu đãi cấp riêng, dùng khi thanh toán";
+  return "Ưu đãi cá nhân trong ví";
 };
 
 export const currency = (value, code = "VND") =>
@@ -233,29 +238,37 @@ export const actionFromPreset = ({
 };
 
 export const friendlyPromotionError = (error) => {
-  const data = error?.response?.data || error?.data || {};
-  if (Array.isArray(data.details) && data.details.length > 0) {
-    return data.details.map((item) => item.message).join(" ");
-  }
-  const message =
-    data.message || error?.message || "Không thể hoàn tất thao tác khuyến mãi.";
-  return message
+  const data = error?.technicalData || error?.response?.data || error?.data || {};
+  const translateKnownMessage = (message = "") => message
     .replace("Invalid request parameters", "Thông tin nhập chưa hợp lệ")
     .replace("Access denied", "Bạn chưa có quyền thực hiện thao tác này")
-    .replace("Promotion is not claimable", "Voucher này hiện không thể nhận")
+    .replace("Promotion is not claimable", "Ưu đãi này hiện không thể nhận")
     .replace(
       "Promotion is not active",
       "Ưu đãi chưa hoạt động hoặc đã hết hiệu lực",
     )
     .replace(
       "Coupon is invalid or unavailable",
-      "Coupon không hợp lệ hoặc đã hết hiệu lực",
+      "Mã ưu đãi không hợp lệ hoặc đã hết hiệu lực",
     )
-    .replace("Coupon code was not found", "Không tìm thấy coupon này")
+    .replace("Coupon code was not found", "Không tìm thấy mã ưu đãi này")
     .replace(
       "At least one customer is required",
       "Hãy chọn ít nhất một khách hàng",
     );
+
+  if (Array.isArray(data.details) && data.details.length > 0) {
+    const safeDetails = data.details
+      .map((item) => translateKnownMessage(item.message))
+      .filter(isUserSafeVietnameseMessage);
+    if (safeDetails.length > 0) return safeDetails.join(" ");
+  }
+
+  const message = translateKnownMessage(data.message || error?.message);
+  return getCustomerErrorMessage(
+    { ...error, message, data: { ...data, message } },
+    "Không thể hoàn tất thao tác khuyến mãi.",
+  );
 };
 
 export const fieldErrors = (error) => {
@@ -265,7 +278,9 @@ export const fieldErrors = (error) => {
       ...result,
       [String(item.field || "")
         .split(".")
-        .pop()]: item.message,
+        .pop()]: isUserSafeVietnameseMessage(item.message)
+          ? item.message
+          : "Giá trị này chưa hợp lệ.",
     }),
     {},
   );
@@ -399,27 +414,27 @@ export const walletPromotionUnavailableReason = (promotion) => {
   if (promotion?.unavailableReason) return promotion.unavailableReason;
   const status = String(promotion?.status || "").toUpperCase();
   if (["USED", "REDEEMED"].includes(status)) {
-    return "Voucher đã được sử dụng hết lượt.";
+    return "Ưu đãi đã được sử dụng hết lượt.";
   }
-  if (status === "EXPIRED") return "Voucher đã hết hạn.";
-  if (status === "REVOKED") return "Voucher đã được thu hồi.";
+  if (status === "EXPIRED") return "Ưu đãi đã hết hạn.";
+  if (status === "REVOKED") return "Ưu đãi đã được thu hồi.";
   if (["DISABLED", "CANCELLED"].includes(status)) {
-    return "Voucher hiện không còn khả dụng.";
+    return "Ưu đãi hiện không còn khả dụng.";
   }
   const remaining = walletUsageRemaining(promotion);
   if (remaining !== null && remaining <= 0) {
-    return "Voucher đã hết số lượt sử dụng.";
+    return "Ưu đãi đã hết số lượt sử dụng.";
   }
   if (promotion?.validFrom) {
     const validFrom = new Date(promotion.validFrom).getTime();
     if (Number.isFinite(validFrom) && validFrom > Date.now()) {
-      return "Voucher chưa đến thời gian sử dụng.";
+      return "Ưu đãi chưa đến thời gian sử dụng.";
     }
   }
   if (promotion?.validTo) {
     const validTo = new Date(promotion.validTo).getTime();
     if (Number.isFinite(validTo) && validTo <= Date.now()) {
-      return "Voucher đã hết hạn.";
+      return "Ưu đãi đã hết hạn.";
     }
   }
   return "";

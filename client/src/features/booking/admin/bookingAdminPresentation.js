@@ -8,7 +8,7 @@ export const bookingOperationalConclusion = (booking = {}, operationalInfo = {})
     return {
       tone: 'danger',
       title: 'Đơn đã quá hạn nhưng chưa được đóng đúng trạng thái',
-      detail: 'Kiểm tra lịch sử trạng thái và tác vụ hết hạn. Không xác nhận thủ công nếu chưa có kết quả Payment hợp lệ.',
+      detail: 'Kiểm tra lịch sử trạng thái và tác vụ hết hạn. Không xác nhận thủ công nếu chưa có kết quả thanh toán hợp lệ.',
       paymentLink: paymentAttempted,
     };
   }
@@ -35,7 +35,7 @@ export const bookingOperationalConclusion = (booking = {}, operationalInfo = {})
         ? {
             tone: 'info',
             title: 'Đang giữ ghế và chờ kết quả thanh toán',
-            detail: 'Không hủy hoặc xác nhận thủ công khi giao dịch còn đang xử lý. Có thể mở Payment để theo dõi kết quả.',
+            detail: 'Không hủy hoặc xác nhận thủ công khi giao dịch còn đang xử lý. Có thể mở mục Thanh toán để theo dõi kết quả.',
             paymentLink: true,
           }
         : {
@@ -75,7 +75,7 @@ export const bookingOperationalConclusion = (booking = {}, operationalInfo = {})
       return {
         tone: 'warning',
         title: 'Đơn đã ghi nhận hoàn tiền',
-        detail: 'Kiểm tra giao dịch Payment để theo dõi bằng chứng hoàn tiền. Ghế đã đặt không được tự động mở bán lại.',
+        detail: 'Kiểm tra giao dịch thanh toán để theo dõi bằng chứng hoàn tiền. Ghế đã đặt không được tự động mở bán lại.',
         paymentLink: true,
       };
     default:

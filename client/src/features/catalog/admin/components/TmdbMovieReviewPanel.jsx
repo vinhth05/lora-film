@@ -122,7 +122,7 @@ export default function TmdbMovieReviewPanel({ movie, review, isLoading, isRefre
             </p>
             <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-zinc-500">
               <span>Nguồn: <strong className="font-medium text-sky-300">{review?.source || 'TMDB'}</strong></span>
-              <span>TMDB ID: <strong className="font-medium text-zinc-300">{review?.tmdbId || movie.tmdbId || '—'}</strong></span>
+              <span>Mã TMDB: <strong className="font-medium text-zinc-300">{review?.tmdbId || movie.tmdbId || '—'}</strong></span>
             </div>
           </div>
         </div>

@@ -7,6 +7,14 @@ import { getCustomerErrorMessage } from '@/utils/customerErrorMessages';
 import { Mail, Lock, ArrowLeft, Loader2, Eye, EyeOff } from 'lucide-react';
 import { getUserPermissions } from '@/utils/authStorage';
 import { getAdminLandingPath, hasAdminAreaAccess } from '@/features/internal-staff/admin/permissionAccess';
+import {
+    PROFILE_COMPLETION_PATH,
+    requiresProfileCompletion
+} from '@/features/auth/profileCompletion';
+import {
+    EMPLOYEE_LANDING_PATH,
+    isFrontlineEmployeeRole
+} from '@/features/auth/employeeLanding';
 
 function Login() {
     const { login: contextLogin } = useAuth();
@@ -26,7 +34,7 @@ function Login() {
     const [isSubmitting, setIsSubmitting] = useState(false);
 
     useEffect(() => {
-        document.title = "Đăng Nhập - LoraFilm Ticket Booking";
+        document.title = "Đăng Nhập - Đặt Vé LoraFilm";
     }, []);
 
     const handleSubmit = async (e) => {
@@ -45,16 +53,24 @@ function Login() {
             setIsSubmitting(false);
 
             if (data?.success && data?.data) {
-                await contextLogin({ ...data.data, rememberMe });
+                const loadedProfile = await contextLogin({ ...data.data, rememberMe });
                 setSuccessMessage("Đăng nhập thành công. Đang chuyển hướng...");
 
                 // Navigate based on role-specific paths
                 const role = data.data.role;
                 setTimeout(() => {
-                    if (hasAdminAreaAccess(role, getUserPermissions())) {
+                    if (isFrontlineEmployeeRole(role)) {
+                        navigate(EMPLOYEE_LANDING_PATH, { replace: true });
+                    } else if (hasAdminAreaAccess(role, getUserPermissions())) {
                         navigate(getAdminLandingPath(role, getUserPermissions()));
-                    } else if (role === "EMPLOYEE" || role === "STAFF" || role === "ROLE_STAFF") {
-                        navigate("/employee");
+                    } else if (requiresProfileCompletion(role, loadedProfile)) {
+                        navigate(PROFILE_COMPLETION_PATH, {
+                            replace: true,
+                            state: {
+                                from: location.state?.from,
+                                profileCompletionRequired: true
+                            }
+                        });
                     } else {
                         const from = location.state?.from;
                         const redirectTo = from?.pathname
@@ -204,7 +220,7 @@ function Login() {
                                 type="button"
                                 className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-zinc-500 hover:text-zinc-300 focus:outline-none"
                                 onClick={() => setShowPassword(!showPassword)}
-                                aria-label={showPassword ? "Hide password" : "Show password"}
+                                    aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
                                 disabled={isSubmitting}
                             >
                                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}

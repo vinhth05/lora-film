@@ -1,7 +1,7 @@
 import { Crown, ArrowRight, CheckCircle2 } from 'lucide-react';
 
 export default function TierProgressBar({ scoreData }) {
-  const currentTier = scoreData?.currentTier || { tierName: 'Silver Member', minAccumulatedPoints: 0 };
+  const currentTier = scoreData?.currentTier || { tierName: 'Thành viên Bạc', minAccumulatedPoints: 0 };
   const nextTier = scoreData?.nextTier;
   const accumulatedPoints = scoreData?.accumulatedPoints ?? 0;
 
@@ -67,11 +67,11 @@ export default function TierProgressBar({ scoreData }) {
 
         {/* Milestones Labels */}
         <div className="flex justify-between items-center text-[10px] font-bold text-zinc-500 uppercase tracking-widest">
-          <span>{currentMin.toLocaleString('vi-VN')} PTS</span>
+          <span>{currentMin.toLocaleString('vi-VN')} ĐIỂM</span>
           <span className="text-zinc-300 font-black px-3 py-1 bg-white/5 rounded-lg border border-white/5">
             {accumulatedPoints.toLocaleString('vi-VN')} / {targetMin.toLocaleString('vi-VN')}
           </span>
-          <span>{targetMin.toLocaleString('vi-VN')} PTS</span>
+          <span>{targetMin.toLocaleString('vi-VN')} ĐIỂM</span>
         </div>
       </div>
     </div>

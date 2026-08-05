@@ -261,7 +261,7 @@ export default function MovieDiscoveryView({ initialTab = 'ALL' }) {
                                 className="w-full bg-zinc-900 border border-zinc-700 hover:bg-zinc-800 text-white font-bold py-2 rounded-xl text-[10px] uppercase tracking-wider transition-colors flex items-center justify-center gap-1"
                             >
                                 <Play className="w-3 h-3 fill-white" />
-                                <span>Trailer</span>
+                                <span>Đoạn giới thiệu</span>
                             </button>
                           )}
                         </div>
@@ -306,7 +306,7 @@ export default function MovieDiscoveryView({ initialTab = 'ALL' }) {
                                 className="bg-zinc-950 border border-zinc-800 hover:bg-zinc-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs uppercase tracking-wider transition-colors flex items-center gap-1"
                             >
                                 <Play className="w-3.5 h-3.5 fill-white" />
-                                <span>Trailer</span>
+                                <span>Đoạn giới thiệu</span>
                             </button>
                           )}
                         </div>
@@ -375,7 +375,7 @@ export default function MovieDiscoveryView({ initialTab = 'ALL' }) {
             <div className="bg-zinc-900 border border-zinc-850 rounded-2xl p-5 space-y-4 shadow-2xl">
               <div className="border-b border-zinc-800 pb-2 flex justify-between items-center">
                 <span className="text-white text-[10px] font-black uppercase tracking-wider">Phim Nổi Bật</span>
-                <span className="text-[8px] font-black uppercase tracking-widest text-brand-yellow animate-pulse">Hot Now</span>
+                <span className="text-[8px] font-black uppercase tracking-widest text-brand-yellow animate-pulse">Đang nổi bật</span>
               </div>
 
               <div className="space-y-4">

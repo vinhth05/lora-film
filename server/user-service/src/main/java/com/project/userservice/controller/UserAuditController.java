@@ -21,8 +21,7 @@ public class UserAuditController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN') or hasAuthority('SYSTEM_CONFIGURATION')"
-            + " or hasAuthority('USER_AUDIT_VIEW')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('USER_AUDIT_VIEW')")
     public ApiResponse<Page<UserAuditResponse>> search(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String targetType,

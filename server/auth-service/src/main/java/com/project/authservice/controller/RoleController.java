@@ -2,6 +2,7 @@ package com.project.authservice.controller;
 
 import com.project.authservice.common.ApiResponse;
 import com.project.authservice.dto.RoleDto;
+import com.project.authservice.dto.RoleOptionDto;
 import com.project.authservice.service.RoleService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -22,6 +23,12 @@ public class RoleController {
     public ResponseEntity<ApiResponse<List<RoleDto>>> getAllRoles() {
         log.info("Get all roles called");
         return ResponseEntity.ok(ApiResponse.success("Success", roleService.getAllRoles()));
+    }
+
+    @GetMapping("/options")
+    @PreAuthorize("hasRole('ADMIN') or hasAnyAuthority('ACCOUNT_VIEW', 'ACCOUNT_ROLE_ASSIGN')")
+    public ResponseEntity<ApiResponse<List<RoleOptionDto>>> getRoleOptions() {
+        return ResponseEntity.ok(ApiResponse.success("Success", roleService.getRoleOptions()));
     }
 
     @GetMapping("/{id}")

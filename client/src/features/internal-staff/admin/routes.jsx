@@ -55,9 +55,9 @@ export const adminStaffRoutes = [
     { path: 'positions', element: requirePermission(<AdminPositionPage />, 'POSITION_VIEW') },
     { path: 'payroll', element: requirePermission(<AdminPayrollPage />, 'PAYROLL_VIEW') },
     { path: 'roles', element: requirePermission(<AdminRolePage />, 'ROLE_VIEW') },
-    { path: 'accounts', element: requirePermission(<AdminAccountPage />, 'SYSTEM_CONFIGURATION') },
+    { path: 'accounts', element: requirePermission(<AdminAccountPage />, 'ACCOUNT_VIEW') },
     { path: 'permissions', element: requirePermission(<AdminPermissionPage />, 'PERMISSION_VIEW') },
-    { path: 'audits', element: requirePermission(<AdminAuthAuditPage />, 'SYSTEM_CONFIGURATION') },
+    { path: 'audits', element: requirePermission(<AdminAuthAuditPage />, 'AUTH_AUDIT_VIEW') },
     { path: 'user-audits', element: requirePermission(<AdminUserAuditPage />, 'USER_AUDIT_VIEW', 'SYSTEM_CONFIGURATION') },
     {
         path: 'staff/:accountId/documents',

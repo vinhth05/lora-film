@@ -47,7 +47,7 @@ export default function AdminSidebar({
   const normalizedRole = String(user?.role || '').replace(/^ROLE_/, '');
   const can = (...requiredPermissions) =>
     hasPermissionAccess(normalizedRole, permissions, ...requiredPermissions);
-  const isFullAdmin = normalizedRole === 'ADMIN' || permissions.includes('PERM_ROOT_ACCESS');
+  const isFullAdmin = normalizedRole === 'ADMIN';
   const isAccountantOnly = can('PERM_VIEW_FINANCE') && !isFullAdmin;
   const canManageCustomers = can('CUSTOMER_VIEW');
   const canManageEmployees = can('EMPLOYEE_VIEW');
@@ -57,14 +57,16 @@ export default function AdminSidebar({
   const canManageRoles = can('ROLE_VIEW');
   const canManagePermissions = can('PERMISSION_VIEW');
   const canConfigureSystem = can('SYSTEM_CONFIGURATION');
-  const canViewUserAudits = can('USER_AUDIT_VIEW', 'SYSTEM_CONFIGURATION');
+  const canViewAccounts = can('ACCOUNT_VIEW');
+  const canViewAuthAudits = can('AUTH_AUDIT_VIEW');
+  const canViewUserAudits = can('USER_AUDIT_VIEW');
   const hasHumanResourcesAccess = canManageEmployees || canManageDepartments
     || canManagePositions || canManagePayroll;
   const hasSystemAccess = canManageRoles || canManagePermissions
-    || canConfigureSystem || canViewUserAudits;
+    || canConfigureSystem || canViewAccounts || canViewAuthAudits || canViewUserAudits;
   const roleLabel = isAccountantOnly
     ? 'Finance'
-    : (isFullAdmin ? 'Admin' : normalizedRole.replaceAll('_', ' ') || 'Staff');
+    : (isFullAdmin ? 'Quản trị viên' : 'Nhân viên');
   const adminHomePath = getAdminLandingPath(normalizedRole, permissions);
 
   const sections = [
@@ -105,7 +107,7 @@ export default function AdminSidebar({
       label: 'Khuyến mãi',
       visible: isFullAdmin,
       items: [
-        { key: 'promotions', label: 'Promotion Center', path: '/admin/promotions', icon: BadgePercent },
+        { key: 'promotions', label: 'Trung tâm khuyến mãi', path: '/admin/promotions', icon: BadgePercent },
       ],
     },
     {
@@ -120,7 +122,7 @@ export default function AdminSidebar({
     },
     {
       key: 'customers',
-      label: 'Khách hàng & Loyalty',
+        label: 'Khách hàng & thành viên',
       visible: isFullAdmin || canManageCustomers,
       items: [
         ...(canManageCustomers
@@ -151,9 +153,9 @@ export default function AdminSidebar({
       visible: hasSystemAccess,
       items: [
         ...(canManageRoles ? [{ key: 'roles', label: 'Quản lý vai trò', path: '/admin/roles', icon: ShieldAlert }] : []),
-        ...(canConfigureSystem ? [{ key: 'accounts', label: 'Tài khoản đăng nhập', path: '/admin/accounts', icon: UserCircle }] : []),
+        ...(canViewAccounts ? [{ key: 'accounts', label: 'Tài khoản đăng nhập', path: '/admin/accounts', icon: UserCircle }] : []),
         ...(canManagePermissions ? [{ key: 'permissions', label: 'Quản lý quyền hạn', path: '/admin/permissions', icon: Key }] : []),
-        ...(canConfigureSystem ? [{ key: 'audits', label: 'Nhật ký truy cập', path: '/admin/audits', icon: FileSearch }] : []),
+        ...(canViewAuthAudits ? [{ key: 'audits', label: 'Nhật ký truy cập', path: '/admin/audits', icon: FileSearch }] : []),
         ...(canViewUserAudits ? [{ key: 'user-audits', label: 'Nhật ký nghiệp vụ', path: '/admin/user-audits', icon: FileSearch }] : []),
         ...(isFullAdmin
           ? [
@@ -205,7 +207,7 @@ export default function AdminSidebar({
       <div className="flex min-h-0 flex-1 flex-col">
         <div className="px-6 py-6 border-b border-zinc-800/60 flex items-center justify-between shrink-0 h-[72px]">
           <Link to={adminHomePath} className="flex items-center gap-2.5 bg-transparent p-0 m-0 shadow-none border-none select-none decoration-none group">
-            <img src="/images/main-logo.png" alt="LoraFilm Icon" className="h-8 w-auto object-contain bg-transparent" />
+            <img src="/images/main-logo.png" alt="Biểu tượng LoraFilm" className="h-8 w-auto object-contain bg-transparent" />
             <span className="text-xl font-black tracking-tight text-white leading-none">
               Lora<span className="text-brand-orange ml-0.5">Film</span>
             </span>

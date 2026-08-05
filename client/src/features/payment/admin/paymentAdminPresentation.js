@@ -105,7 +105,7 @@ export const RESOLUTION_OPTIONS = [
   {
     value: 'BOOKING_STATE_CONFIRMED',
     label: 'Đơn đặt vé đã ở trạng thái đúng',
-    help: 'Dùng khi kết quả Payment và trạng thái đơn đã khớp, không cần cập nhật thêm.',
+    help: 'Dùng khi kết quả thanh toán và trạng thái đơn đã khớp, không cần cập nhật thêm.',
   },
   {
     value: 'REFUND_FOLLOW_UP_REQUIRED',
@@ -120,19 +120,19 @@ export const RESOLUTION_OPTIONS = [
 ];
 
 export const statusLabel = status =>
-  OPERATION_STATUS_LABELS[status] || status || 'Chưa ghi nhận';
+  OPERATION_STATUS_LABELS[status] || 'Chưa ghi nhận';
 
 export const providerLabel = provider =>
-  PROVIDER_LABELS[provider] || provider || 'Chưa ghi nhận';
+  PROVIDER_LABELS[provider] || 'Chưa ghi nhận';
 
 export const eventLabel = event =>
-  EVENT_LABELS[event] || event || 'Cập nhật hệ thống';
+  EVENT_LABELS[event] || 'Cập nhật hệ thống';
 
 export const destinationLabel = destination =>
-  DESTINATION_LABELS[destination] || destination || 'Hệ thống nội bộ';
+  DESTINATION_LABELS[destination] || 'Hệ thống nội bộ';
 
 export const reasonLabel = reason =>
-  REASON_LABELS[reason] || reason || 'Cần kiểm tra thêm';
+  REASON_LABELS[reason] || 'Cần kiểm tra thêm';
 
 export const humanizeSystemMessage = message => {
   if (!message) return 'Không có ghi chú bổ sung.';
@@ -175,7 +175,7 @@ export const paymentConclusion = payment => {
     return {
       tone: 'warning',
       title: 'Đã thu tiền, đang cập nhật đơn đặt vé',
-      detail: 'Không thu lại tiền. Hệ thống đang chuyển kết quả sang Booking; nếu kéo dài, kiểm tra hàng đợi hệ thống.',
+      detail: 'Không thu lại tiền. Hệ thống đang chuyển kết quả sang đơn đặt vé; nếu kéo dài, kiểm tra hàng đợi hệ thống.',
     };
   }
   if (payment?.status === 'PROCESSING' || payment?.status === 'PENDING') {

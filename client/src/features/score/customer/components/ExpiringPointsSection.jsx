@@ -100,7 +100,7 @@ export default function ExpiringPointsSection({ expiringPoints = [], isLoading =
                         <span className="text-3xl font-black tracking-tighter text-white">
                           {bucket.remainingPoints.toLocaleString('vi-VN')}
                         </span>
-                        <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest pb-1">PTS</span>
+                        <span className="text-[10px] font-bold text-zinc-500 uppercase tracking-widest pb-1">ĐIỂM</span>
                       </div>
                       <div className="text-[10px] text-zinc-400 font-medium tracking-wide flex flex-col gap-0.5">
                         <span>Ban đầu: <strong className="text-zinc-300">{bucket.earnedPoints.toLocaleString('vi-VN')}</strong></span>

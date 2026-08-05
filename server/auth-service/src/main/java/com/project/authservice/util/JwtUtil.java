@@ -106,6 +106,8 @@ public class JwtUtil {
 			return Set.of();
 		}
 		return list.stream().filter(String.class::isInstance).map(String.class::cast)
+				.filter(permission -> !permission.startsWith("ROLE_")
+						&& !"PERM_ROOT_ACCESS".equals(permission))
 				.collect(java.util.stream.Collectors.toUnmodifiableSet());
 	}
 

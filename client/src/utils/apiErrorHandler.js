@@ -1,11 +1,18 @@
-export const normalizeApiError = (err) => {
+import {
+  getCustomerErrorMessage,
+  isUserSafeVietnameseMessage
+} from './customerErrorMessages';
+
+const DEFAULT_ERROR_MESSAGE = 'Đã xảy ra lỗi. Vui lòng thử lại.';
+
+export const normalizeApiError = (err, fallback = DEFAULT_ERROR_MESSAGE) => {
   const responseData = err?.response?.data || err?.data || err;
   const status = err?.response?.status || responseData?.status || 500;
   
   const normalized = {
     status,
     code: responseData?.errorCode || responseData?.code || 'UNKNOWN_ERROR',
-    message: responseData?.message || responseData?.errorMessage || err?.message || 'Đã xảy ra lỗi không xác định',
+    message: getCustomerErrorMessage(err, fallback),
     fieldErrors: {},
     raw: err
   };
@@ -15,17 +22,16 @@ export const normalizeApiError = (err) => {
   if (Array.isArray(rawFieldErrors)) {
     rawFieldErrors.forEach(e => {
       if (e.field && e.message) {
-        normalized.fieldErrors[e.field] = e.message;
+        normalized.fieldErrors[e.field] = isUserSafeVietnameseMessage(e.message)
+          ? e.message
+          : 'Giá trị này chưa hợp lệ.';
       }
     });
   }
 
   // Handle INVALID_ENUM_VALUE specifically if returned by backend
   if (normalized.code === 'INVALID_ENUM_VALUE') {
-    const field = responseData?.data?.field || responseData?.field || 'không xác định';
-    const val = responseData?.data?.rejectedValue ?? responseData?.data?.value ?? '';
-    const allowed = (responseData?.data?.allowedValues || []).join(', ');
-    normalized.message = `Giá trị "${val}" không hợp lệ cho trường "${field}". Giá trị hợp lệ: ${allowed}.`;
+    normalized.message = 'Giá trị đã chọn không hợp lệ. Vui lòng chọn lại.';
   }
 
   // Handle Axios Network Error
@@ -36,8 +42,8 @@ export const normalizeApiError = (err) => {
   return normalized;
 };
 
-export const getErrorMessage = (err, fallback = 'Lỗi không xác định') => {
-  const normalized = normalizeApiError(err);
+export const getErrorMessage = (err, fallback = DEFAULT_ERROR_MESSAGE) => {
+  const normalized = normalizeApiError(err, fallback);
   return normalized.message || fallback;
 };
 

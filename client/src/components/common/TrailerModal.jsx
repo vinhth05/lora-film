@@ -20,7 +20,7 @@ export default function TrailerModal({ isOpen, onClose, trailerId }) {
         <button
           onClick={onClose}
           className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/60 text-white hover:bg-orange-600 hover:text-white transition-all duration-300"
-          aria-label="Close trailer"
+          aria-label="Đóng đoạn giới thiệu phim"
         >
           <X className="w-5 h-5" />
         </button>
@@ -29,7 +29,7 @@ export default function TrailerModal({ isOpen, onClose, trailerId }) {
         <iframe
           className="w-full h-full"
           src={`https://www.youtube.com/embed/${trailerId}?autoplay=1`}
-          title="Movie Trailer"
+          title="Đoạn giới thiệu phim"
           frameBorder="0"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen

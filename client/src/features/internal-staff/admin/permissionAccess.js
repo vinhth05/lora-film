@@ -31,13 +31,17 @@ export const ADMIN_AREA_PERMISSIONS = [
   'PERMISSION_UPDATE',
   'PERMISSION_DELETE',
   'SYSTEM_CONFIGURATION',
+  'ACCOUNT_VIEW',
+  'ACCOUNT_STATUS_UPDATE',
+  'ACCOUNT_ROLE_ASSIGN',
+  'AUTH_AUDIT_VIEW',
   'USER_AUDIT_VIEW',
   'PERM_VIEW_FINANCE'
 ];
 
 export const hasPermissionAccess = (role, permissions = [], ...requiredPermissions) => {
   const normalizedRole = String(role || '').replace(/^ROLE_/, '');
-  if (normalizedRole === 'ADMIN' || permissions.includes('PERM_ROOT_ACCESS')) {
+  if (normalizedRole === 'ADMIN') {
     return true;
   }
   return requiredPermissions.some(permission => permissions.includes(permission));
@@ -55,6 +59,8 @@ const ADMIN_LANDING_ROUTES = [
   ['PAYROLL_VIEW', '/admin/payroll'],
   ['ROLE_VIEW', '/admin/roles'],
   ['PERMISSION_VIEW', '/admin/permissions'],
+  ['ACCOUNT_VIEW', '/admin/accounts'],
+  ['AUTH_AUDIT_VIEW', '/admin/audits'],
   ['SYSTEM_CONFIGURATION', '/admin/accounts'],
   ['USER_AUDIT_VIEW', '/admin/user-audits'],
   ['PERM_VIEW_FINANCE', '/admin/analytics']
@@ -62,7 +68,7 @@ const ADMIN_LANDING_ROUTES = [
 
 export const getAdminLandingPath = (role, permissions = []) => {
   const normalizedRole = String(role || '').replace(/^ROLE_/, '');
-  if (normalizedRole === 'ADMIN' || permissions.includes('PERM_ROOT_ACCESS')) {
+  if (normalizedRole === 'ADMIN') {
     return '/admin';
   }
 
