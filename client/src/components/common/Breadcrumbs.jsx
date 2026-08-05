@@ -16,7 +16,7 @@ const routeNameMap = {
   'scores': 'Điểm thưởng',
   'tiers': 'Hạng thẻ',
   'viewer': 'Tra cứu',
-  'dashboard': 'Tổng quan',
+  'dashboard': 'Dashboard',
   'pos': 'Đặt vé',
   'checkin': 'Kiểm soát vé',
   'schedules': 'Lịch chiếu',
@@ -63,7 +63,7 @@ export default function Breadcrumbs() {
           if (value.length > 20 || !isNaN(value)) {
             label = 'Chi tiết';
           } else {
-            label = 'Trang chức năng';
+            label = value.charAt(0).toUpperCase() + value.slice(1).replace(/-/g, ' ');
           }
         }
 

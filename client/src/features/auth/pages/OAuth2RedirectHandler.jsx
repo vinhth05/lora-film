@@ -4,14 +4,6 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Loader2 } from 'lucide-react';
 import { jwtDecode } from "jwt-decode";
 import { getAdminLandingPath, hasAdminAreaAccess } from '@/features/internal-staff/admin/permissionAccess';
-import {
-    PROFILE_COMPLETION_PATH,
-    requiresProfileCompletion
-} from '@/features/auth/profileCompletion';
-import {
-    EMPLOYEE_LANDING_PATH,
-    isFrontlineEmployeeRole
-} from '@/features/auth/employeeLanding';
 
 function OAuth2RedirectHandler() {
     const { login } = useAuth();
@@ -40,7 +32,7 @@ function OAuth2RedirectHandler() {
                     const email = decodedToken.sub || "";
                     if (!decodedToken.exp || decodedToken.exp * 1000 <= Date.now()
                         || !decodedToken.userId || !role || !email) {
-                        throw new Error("Phiên đăng nhập không có đủ thông tin cần thiết");
+                        throw new Error("OAuth2 token is missing required claims");
                     }
 
                     const parsedExpiresIn = expiresInStr ? Number.parseInt(expiresInStr, 10) : 3600000;
@@ -57,17 +49,12 @@ function OAuth2RedirectHandler() {
                         accountId: decodedToken?.userId
                     };
 
-                    const loadedProfile = await login(sessionData);
+                    await login(sessionData);
 
-                    if (isFrontlineEmployeeRole(role)) {
-                        navigate(EMPLOYEE_LANDING_PATH, { replace: true });
-                    } else if (hasAdminAreaAccess(role, decodedToken.permissions || [])) {
+                    if (hasAdminAreaAccess(role, decodedToken.permissions || [])) {
                         navigate(getAdminLandingPath(role, decodedToken.permissions || []), { replace: true });
-                    } else if (requiresProfileCompletion(role, loadedProfile)) {
-                        navigate(PROFILE_COMPLETION_PATH, {
-                            replace: true,
-                            state: { profileCompletionRequired: true }
-                        });
+                    } else if (role === "EMPLOYEE" || role === "STAFF" || role === "ROLE_STAFF") {
+                        navigate("/employee", { replace: true });
                     } else {
                         navigate("/", { replace: true });
                     }

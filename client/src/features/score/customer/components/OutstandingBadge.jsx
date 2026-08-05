@@ -49,7 +49,7 @@ export default function OutstandingBadge({ outstandingPoints = 0, variant = 'ban
             <span className="text-3xl md:text-4xl font-black text-red-400 tracking-tighter">
               -{outstandingPoints.toLocaleString('vi-VN')}
             </span>
-            <span className="text-[10px] font-bold text-red-400/60 uppercase tracking-widest pb-1">điểm</span>
+            <span className="text-[10px] font-bold text-red-400/60 uppercase tracking-widest pb-1">pts</span>
           </div>
         </div>
       </div>

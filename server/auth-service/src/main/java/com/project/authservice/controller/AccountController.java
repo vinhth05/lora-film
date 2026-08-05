@@ -18,7 +18,7 @@ public class AccountController {
     private final AccountService accountService;
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ACCOUNT_VIEW')")
+    @PreAuthorize("hasRole('ADMIN') or hasAnyAuthority('SYSTEM_CONFIGURATION', 'EMPLOYEE_CREATE')")
     public ResponseEntity<ApiResponse<Page<AccountDto>>> getAccounts(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) AccountStatus status,
@@ -30,7 +30,7 @@ public class AccountController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ACCOUNT_VIEW')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('SYSTEM_CONFIGURATION')")
     public ResponseEntity<ApiResponse<AccountDto>> getAccountById(@PathVariable Long id) {
         log.info("Get account by id called: {}", id);
         AccountDto account = accountService.getAccountById(id);
@@ -38,7 +38,7 @@ public class AccountController {
     }
 
     @PutMapping("/{id}/status")
-    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ACCOUNT_STATUS_UPDATE')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('SYSTEM_CONFIGURATION')")
     public ResponseEntity<ApiResponse<AccountDto>> updateStatus(@PathVariable Long id, @RequestParam AccountStatus status) {
         log.info("Update account status called: id={}, status={}", id, status);
         AccountDto account = accountService.updateAccountStatus(id, status);
@@ -46,7 +46,7 @@ public class AccountController {
     }
 
     @PutMapping("/{id}/role")
-    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ACCOUNT_ROLE_ASSIGN')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('SYSTEM_CONFIGURATION')")
     public ResponseEntity<ApiResponse<AccountDto>> updateRole(@PathVariable Long id, @RequestParam Long roleId) {
         log.info("Update account role called: id={}, roleId={}", id, roleId);
         AccountDto account = accountService.updateAccountRole(id, roleId);

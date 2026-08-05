@@ -29,7 +29,6 @@ class InternalTokenFilterTest {
     void startupRejectsSharedServiceToken() {
         InternalTokenFilter filter = new InternalTokenFilter(
                 new ObjectMapper().findAndRegisterModules(),
-                new org.springframework.mock.env.MockEnvironment(),
                 BOOKING_TOKEN, BOOKING_TOKEN, "");
 
         assertThatThrownBy(filter::init)
@@ -95,7 +94,6 @@ class InternalTokenFilterTest {
     private InternalTokenFilter filter() {
         InternalTokenFilter filter = new InternalTokenFilter(
                 new ObjectMapper().findAndRegisterModules(),
-                new org.springframework.mock.env.MockEnvironment(),
                 BOOKING_TOKEN, PAYMENT_TOKEN, "operations-token-unique");
         filter.init();
         return filter;

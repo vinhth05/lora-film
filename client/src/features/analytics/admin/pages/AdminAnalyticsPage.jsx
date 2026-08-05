@@ -491,7 +491,7 @@ export default function AdminAnalyticsPage() {
       setCinemaDirectory(directory);
     } catch (requestError) {
       setDashboard(null);
-      setError(requestError?.message || 'Không thể tải dữ liệu phân tích.');
+      setError(requestError?.message || 'Không thể tải dữ liệu Analytics.');
     } finally {
       setLoading(false);
       setRefreshing(false);

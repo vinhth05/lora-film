@@ -94,7 +94,7 @@ export default function AdminCinemaPage() {
           adminCinemaService.createCinemaMedia(createdCinema.publicId, {
             mediaType: 'BANNER',
             url: bannerUrl,
-            title: 'Ảnh bìa',
+            title: 'Banner',
             displayOrder: 1,
             isPrimary: false
           })
@@ -106,7 +106,7 @@ export default function AdminCinemaPage() {
           adminCinemaService.createCinemaMedia(createdCinema.publicId, {
             mediaType: 'MAP',
             url: mapUrl,
-            title: 'Sơ đồ vị trí',
+            title: 'Map Layout',
             displayOrder: 1,
             isPrimary: false
           })
@@ -121,7 +121,7 @@ export default function AdminCinemaPage() {
             return adminCinemaService.createCinemaMedia(createdCinema.publicId, {
               mediaType: 'GALLERY',
               url: galleryUrl,
-              title: `Ảnh thư viện ${i + 1}`,
+              title: `Gallery Image ${i + 1}`,
               displayOrder: i + 1,
               isPrimary: false
             });

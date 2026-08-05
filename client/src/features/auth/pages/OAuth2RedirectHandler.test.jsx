@@ -35,25 +35,12 @@ const customerAccessToken = [
   'signature'
 ].join('.');
 
-const employeeAccessToken = [
-  encode({ alg: 'none', typ: 'JWT' }),
-  encode({
-    sub: 'employee@example.com',
-    role: 'ROLE_EMPLOYEE',
-    userId: 18,
-    exp: Math.floor(Date.now() / 1000) + 300
-  }),
-  'signature'
-].join('.');
-
 const renderCallback = entry => render(
   <MemoryRouter initialEntries={[entry]}>
     <Routes>
       <Route path="/oauth2/redirect" element={<OAuth2RedirectHandler />} />
       <Route path="/" element={<div>Home destination</div>} />
-      <Route path="/profile" element={<div>Profile destination</div>} />
       <Route path="/admin" element={<div>Admin destination</div>} />
-      <Route path="/employee/ticket-sales" element={<div>Employee ticket sales</div>} />
       <Route path="/login" element={<div>Login destination</div>} />
     </Routes>
   </MemoryRouter>
@@ -64,12 +51,7 @@ describe('OAuth2RedirectHandler', () => {
 
   beforeEach(() => {
     login.mockReset();
-    login.mockResolvedValue({
-      fullName: 'Customer Example',
-      phoneNumber: '0912345678',
-      birthday: '2000-01-15',
-      gender: 'OTHER'
-    });
+    login.mockResolvedValue(undefined);
     useAuth.mockReturnValue({ login });
   });
 
@@ -105,32 +87,5 @@ describe('OAuth2RedirectHandler', () => {
       accessToken: customerAccessToken,
       role: 'CUSTOMER'
     }));
-  });
-
-  it('redirects an employee login directly to the counter sales page', async () => {
-    renderCallback(
-      `/oauth2/redirect#accessToken=${employeeAccessToken}&refreshToken=refresh-token&expiresIn=900000`
-    );
-
-    expect(await screen.findByText('Employee ticket sales')).toBeInTheDocument();
-    expect(login).toHaveBeenCalledWith(expect.objectContaining({
-      role: 'ROLE_EMPLOYEE',
-      accountId: 18
-    }));
-  });
-
-  it('redirects an incomplete Google customer profile to the completion form', async () => {
-    login.mockResolvedValue({
-      fullName: 'Customer Example',
-      phoneNumber: null,
-      birthday: null,
-      gender: null
-    });
-
-    renderCallback(
-      `/oauth2/redirect#accessToken=${customerAccessToken}&refreshToken=refresh-token&expiresIn=900000`
-    );
-
-    expect(await screen.findByText('Profile destination')).toBeInTheDocument();
   });
 });

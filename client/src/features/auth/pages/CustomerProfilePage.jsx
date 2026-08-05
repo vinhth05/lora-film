@@ -34,17 +34,6 @@ import {
   uploadAvatar,
 } from "@/features/auth/services/userService";
 import { changePassword } from "@/features/auth/services/authService";
-import { getCustomerErrorMessage } from "@/utils/customerErrorMessages";
-import {
-  getProfilePhoneError,
-  validateProfilePhone,
-} from "@/features/auth/profileErrorMessages";
-import {
-  isAtLeastThirteen,
-  isValidFullName,
-  isValidPhoneNumber,
-  requiresProfileCompletion,
-} from "@/features/auth/profileCompletion";
 
 const normalizeDateForInput = (value) => {
   if (!value) return "";
@@ -75,7 +64,6 @@ export default function CustomerProfileView({
   const location = useLocation();
   const {
     user,
-    userRole,
     profile,
     email: sessionEmail,
     accountId,
@@ -96,10 +84,6 @@ export default function CustomerProfileView({
   }, [isAuthenticated, accountId, navigate]);
 
   const handleBackHome = () => {
-    if (profileCompletionRequired) {
-      showErrorNotice("Vui lòng hoàn tất đầy đủ thông tin cá nhân trước khi về trang chủ.");
-      return;
-    }
     if (onBackHome) {
       onBackHome();
     } else {
@@ -130,14 +114,14 @@ export default function CustomerProfileView({
     );
   }, [initialTab, location]);
 
-  // Core profile fields become editable while an incomplete customer profile is being completed.
-  const [fullName, setFullName] = useState(profile?.fullName ?? "");
-  const [birthday, setBirthday] = useState(normalizeDateForInput(profile?.birthday));
-  const [gender, setGender] = useState(profile?.gender ?? "");
+  // Load user data fields (Name, Birthday, Gender are strictly read-only disabled)
+  const fullName = profile?.fullName ?? "";
+  const birthday = normalizeDateForInput(profile?.birthday);
+  const gender = profile?.gender ?? "";
+
+  // Editable fields
   const [email, setEmail] = useState(sessionEmail || "");
   const [phone, setPhone] = useState(profile?.phoneNumber ?? "");
-  const [phoneError, setPhoneError] = useState(null);
-  const profileCompletionRequired = requiresProfileCompletion(userRole, profile);
 
   // Avatar URL state
   const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || "");
@@ -198,11 +182,7 @@ export default function CustomerProfileView({
     if (profile || sessionEmail) {
       const timer = setTimeout(() => {
         setEmail(sessionEmail || "");
-        setFullName(profile?.fullName ?? "");
         setPhone(profile?.phoneNumber ?? "");
-        setPhoneError(null);
-        setBirthday(normalizeDateForInput(profile?.birthday));
-        setGender(profile?.gender ?? "");
         setAvatarUrl(resolveMediaUrl(profile?.avatarUrl || ""));
         setTempAvatarUrl(resolveMediaUrl(profile?.avatarUrl || ""));
         setNewEmail(sessionEmail || "");
@@ -211,15 +191,9 @@ export default function CustomerProfileView({
     }
   }, [profile, sessionEmail]);
 
-  useEffect(() => {
-    if (profileCompletionRequired) {
-      setActiveTab("info");
-    }
-  }, [profileCompletionRequired]);
-
   // Calculate membership progress milestones from Score Service API
   const currentRank = useMemo(() => {
-    return scoreData?.currentTier?.tierName || "Thành viên Bạc";
+    return scoreData?.currentTier?.tierName || "Silver Member";
   }, [scoreData]);
 
   const membershipProgress = useMemo(() => {
@@ -240,9 +214,9 @@ export default function CustomerProfileView({
     );
   }, [scoreData]);
 
-  const showErrorNotice = (message, title = "Không thể thực hiện") => {
+  const showErrorNotice = (message) => {
     setErrorNotice({
-      title,
+      title: "Không thể thực hiện",
       message,
     });
   };
@@ -255,56 +229,20 @@ export default function CustomerProfileView({
     }, 3500);
   };
 
-  // Profile form submit
+  // Profile Form submit (Updates Email & SĐT)
   const handleUpdateProfile = async (e) => {
     e.preventDefault();
-    if (!isValidFullName(fullName)) {
-      showErrorNotice("Họ và tên phải có ít nhất hai từ và không chứa chữ số.");
-      return;
-    }
-    const localPhoneError = validateProfilePhone(phone);
-    if (localPhoneError || !isValidPhoneNumber(phone)) {
-      const message = localPhoneError || "Số điện thoại không hợp lệ.";
-      setPhoneError(message);
-      showErrorNotice(message, "Số điện thoại chưa hợp lệ");
-      return;
-    }
-    setPhoneError(null);
-    if (!isAtLeastThirteen(birthday)) {
-      showErrorNotice("Ngày sinh không hợp lệ hoặc người dùng chưa đủ 13 tuổi.");
-      return;
-    }
-    if (!["MALE", "FEMALE", "OTHER"].includes(gender)) {
-      showErrorNotice("Vui lòng chọn giới tính.");
+    if (!phone.trim()) {
+      showErrorNotice("Số điện thoại không được để trống!");
       return;
     }
 
     try {
-      const completingProfile = profileCompletionRequired;
-      const updated = await updateUserProfile({
-        fullName: fullName.trim(),
-        phoneNumber: phone.trim(),
-        birthday,
-        gender,
-      });
+      const updated = await updateUserProfile({ phoneNumber: phone.trim() });
       updateUser(updated);
-      setPhoneError(null);
-      if (completingProfile) {
-        navigate("/", { replace: true });
-      } else {
-        showSuccessToast("Cập nhật thông tin cá nhân thành công!");
-      }
+      showSuccessToast("Cập nhật thông tin cá nhân thành công!");
     } catch (reason) {
-      const specificPhoneError = getProfilePhoneError(reason);
-      if (specificPhoneError) {
-        setPhoneError(specificPhoneError);
-        showErrorNotice(specificPhoneError, "Không thể cập nhật số điện thoại");
-        return;
-      }
-      showErrorNotice(getCustomerErrorMessage(
-        reason,
-        "Không thể cập nhật hồ sơ. Vui lòng thử lại."
-      ));
+      showErrorNotice(reason?.message || "Không thể cập nhật hồ sơ.");
     }
   };
 
@@ -420,32 +358,12 @@ export default function CustomerProfileView({
               TÀI KHOẢN THÀNH VIÊN
             </h1>
             <button
-              type="button"
               onClick={handleBackHome}
-              disabled={profileCompletionRequired}
-              className={`text-xs font-bold transition-colors flex items-center gap-1 ${
-                profileCompletionRequired
-                  ? "cursor-not-allowed text-zinc-700"
-                  : "text-zinc-500 hover:text-brand-orange"
-              }`}
+              className="text-xs font-bold text-zinc-500 hover:text-brand-orange transition-colors flex items-center gap-1"
             >
               Quay lại trang chủ
             </button>
           </div>
-
-          {profileCompletionRequired && profile && (
-            <div className="flex items-start gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-amber-100">
-              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
-              <div>
-                <h2 className="text-sm font-black uppercase tracking-wider">
-                  Hoàn tất hồ sơ để tiếp tục
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-amber-100/75">
-                  Vui lòng nhập đủ họ tên, số điện thoại, ngày sinh và giới tính. Bạn sẽ được chuyển về trang chủ sau khi lưu thành công.
-                </p>
-              </div>
-            </div>
-          )}
 
           {profileLoading ? (
             <div
@@ -584,7 +502,7 @@ export default function CustomerProfileView({
                     <div className="flex justify-between items-center text-[9px] text-zinc-500 font-bold pt-1.5">
                       <div className="text-left">
                         <span className="block text-white">0đ</span>
-                        <span>Tiêu chuẩn</span>
+                        <span>Standard</span>
                       </div>
                       <div className="text-center">
                         <span
@@ -744,9 +662,9 @@ export default function CustomerProfileView({
                 <div className="bg-zinc-900 border border-zinc-800 rounded-3xl p-6 md:p-8 shadow-2xl">
                   {/* TAB 1: Personal info form */}
                   {activeTab === "info" && (
-                    <form onSubmit={handleUpdateProfile} className="space-y-6" noValidate>
+                    <form onSubmit={handleUpdateProfile} className="space-y-6">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        {/* Full name */}
+                        {/* Full Name field (STRICTLY READ-ONLY DISABLED) */}
                         <div className="space-y-2">
                           <label className="text-[10px] text-zinc-500 font-black uppercase tracking-wider block">
                             Họ và tên
@@ -755,22 +673,14 @@ export default function CustomerProfileView({
                             <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-655" />
                             <input
                               type="text"
-                              disabled={!profileCompletionRequired}
+                              disabled
                               value={fullName}
-                              onChange={(event) => setFullName(event.target.value)}
-                              minLength={2}
-                              maxLength={150}
-                              required
-                              className={`w-full border border-zinc-800 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold ${
-                                profileCompletionRequired
-                                  ? "bg-zinc-950 text-white focus:border-brand-orange focus:outline-none"
-                                  : "bg-zinc-900/50 text-zinc-500 select-none cursor-not-allowed"
-                              }`}
+                              className="w-full bg-zinc-900/50 text-zinc-500 border border-zinc-800 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold select-none cursor-not-allowed"
                             />
                           </div>
                         </div>
 
-                        {/* Birthday */}
+                        {/* Birthday field (STRICTLY READ-ONLY DISABLED) */}
                         <div className="space-y-2">
                           <label className="text-[10px] text-zinc-500 font-black uppercase tracking-wider block">
                             Ngày sinh
@@ -779,15 +689,9 @@ export default function CustomerProfileView({
                             <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-655" />
                             <input
                               type="date"
-                              disabled={!profileCompletionRequired}
+                              disabled
                               value={birthday}
-                              onChange={(event) => setBirthday(event.target.value)}
-                              required
-                              className={`w-full border border-zinc-800 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold ${
-                                profileCompletionRequired
-                                  ? "bg-zinc-950 text-white focus:border-brand-orange focus:outline-none"
-                                  : "bg-zinc-900/50 text-zinc-500 select-none cursor-not-allowed"
-                              }`}
+                              className="w-full bg-zinc-900/50 text-zinc-500 border border-zinc-800 rounded-xl py-3 pl-11 pr-4 text-xs font-semibold select-none cursor-not-allowed"
                             />
                           </div>
                         </div>
@@ -847,38 +751,15 @@ export default function CustomerProfileView({
                           <div className="relative">
                             <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-600" />
                             <input
-                              type="tel"
+                              type="text"
                               value={phone}
-                              onChange={(e) => {
-                                setPhone(e.target.value);
-                                if (phoneError) setPhoneError(null);
-                              }}
-                              onBlur={() => setPhoneError(validateProfilePhone(phone))}
-                              inputMode="numeric"
-                              pattern="\d{10,15}"
-                              maxLength={15}
-                              required
-                              aria-invalid={Boolean(phoneError)}
-                              aria-describedby={phoneError ? "profile-phone-error" : undefined}
-                              className={`w-full bg-zinc-950 border rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white focus:outline-none transition-colors ${
-                                phoneError
-                                  ? "border-red-500/80 focus:border-red-500"
-                                  : "border-zinc-800 focus:border-brand-orange"
-                              }`}
+                              onChange={(e) => setPhone(e.target.value)}
+                              className="w-full bg-zinc-950 border border-zinc-800 focus:border-brand-orange rounded-xl py-3 pl-11 pr-4 text-xs font-semibold text-white focus:outline-none transition-colors"
                             />
                           </div>
-                          {phoneError && (
-                            <p
-                              id="profile-phone-error"
-                              role="alert"
-                              className="text-[11px] font-semibold leading-relaxed text-red-400"
-                            >
-                              {phoneError}
-                            </p>
-                          )}
                         </div>
 
-                        {/* Gender */}
+                        {/* Gender field (STRICTLY READ-ONLY DISABLED) */}
                         <div className="space-y-2">
                           <label className="text-[10px] text-zinc-500 font-black uppercase tracking-wider block">
                             Giới tính
@@ -886,13 +767,8 @@ export default function CustomerProfileView({
                           <div className="flex gap-4">
                             <button
                               type="button"
-                              disabled={!profileCompletionRequired}
-                              onClick={() => setGender("MALE")}
-                              className={`flex-grow py-3 rounded-xl border text-xs font-bold transition-all duration-300 ${
-                                profileCompletionRequired
-                                  ? "bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-brand-orange/60"
-                                  : "bg-zinc-900/50 text-zinc-500 border-zinc-800 cursor-not-allowed"
-                              } ${
+                              disabled
+                              className={`flex-grow py-3 rounded-xl border text-xs font-bold transition-all duration-300 bg-zinc-900/50 text-zinc-500 border-zinc-800 cursor-not-allowed ${
                                 gender === "MALE"
                                   ? "opacity-100 border-brand-orange/40 text-brand-orange"
                                   : "opacity-40"
@@ -902,13 +778,8 @@ export default function CustomerProfileView({
                             </button>
                             <button
                               type="button"
-                              disabled={!profileCompletionRequired}
-                              onClick={() => setGender("FEMALE")}
-                              className={`flex-grow py-3 rounded-xl border text-xs font-bold transition-all duration-300 ${
-                                profileCompletionRequired
-                                  ? "bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-brand-orange/60"
-                                  : "bg-zinc-900/50 text-zinc-500 border-zinc-800 cursor-not-allowed"
-                              } ${
+                              disabled
+                              className={`flex-grow py-3 rounded-xl border text-xs font-bold transition-all duration-300 bg-zinc-900/50 text-zinc-500 border-zinc-800 cursor-not-allowed ${
                                 gender === "FEMALE"
                                   ? "opacity-100 border-brand-orange/40 text-brand-orange"
                                   : "opacity-40"
@@ -918,13 +789,8 @@ export default function CustomerProfileView({
                             </button>
                             <button
                               type="button"
-                              disabled={!profileCompletionRequired}
-                              onClick={() => setGender("OTHER")}
-                              className={`flex-grow py-3 rounded-xl border text-xs font-bold transition-all duration-300 ${
-                                profileCompletionRequired
-                                  ? "bg-zinc-950 text-zinc-300 border-zinc-800 hover:border-brand-orange/60"
-                                  : "bg-zinc-900/50 text-zinc-500 border-zinc-800 cursor-not-allowed"
-                              } ${
+                              disabled
+                              className={`flex-grow py-3 rounded-xl border text-xs font-bold transition-all duration-300 bg-zinc-900/50 text-zinc-500 border-zinc-800 cursor-not-allowed ${
                                 gender === "OTHER"
                                   ? "opacity-100 border-brand-orange/40 text-brand-orange"
                                   : "opacity-40"
@@ -1021,7 +887,7 @@ export default function CustomerProfileView({
                           ƯU ĐÃI CỦA BẠN
                         </h3>
                         <p className="text-zinc-500 text-[10px]">
-                          Danh sách ưu đãi và quà tặng đang có hiệu lực sử dụng
+                          Danh sách voucher và quà tặng đang có hiệu lực sử dụng
                         </p>
                       </div>
 
@@ -1202,7 +1068,7 @@ export default function CustomerProfileView({
                     {hasImageSource(tempAvatarUrl) ? (
                       <img
                         src={tempAvatarUrl}
-                        alt="Xem trước ảnh đại diện"
+                        alt="Preview avatar"
                         className="w-full h-full object-cover"
                         onError={(e) => {
                           e.target.onerror = null;

@@ -24,21 +24,18 @@ public class RoleDto {
 
     private Set<Long> permissionIds;
     private Set<PermissionDto> permissions;
-    private boolean systemRole;
 
     public RoleDto() {
     }
 
     public RoleDto(Long id, String code, String name, String description,
-                   Set<Long> permissionIds, Set<PermissionDto> permissions,
-                   boolean systemRole) {
+                   Set<Long> permissionIds, Set<PermissionDto> permissions) {
         this.id = id;
         this.code = code;
         this.name = name;
         this.description = description;
         this.permissionIds = permissionIds;
         this.permissions = permissions;
-        this.systemRole = systemRole;
     }
 
     public Long getId() {
@@ -99,14 +96,6 @@ public class RoleDto {
         this.permissions = permissions;
     }
 
-    public boolean isSystemRole() {
-        return systemRole;
-    }
-
-    public void setSystemRole(boolean systemRole) {
-        this.systemRole = systemRole;
-    }
-
     public static RoleDtoBuilder builder() {
         return new RoleDtoBuilder();
     }
@@ -118,7 +107,6 @@ public class RoleDto {
         private String description;
         private Set<Long> permissionIds;
         private Set<PermissionDto> permissions;
-        private boolean systemRole;
 
         public RoleDtoBuilder id(Long id) {
             this.id = id;
@@ -155,13 +143,8 @@ public class RoleDto {
             return this;
         }
 
-        public RoleDtoBuilder systemRole(boolean systemRole) {
-            this.systemRole = systemRole;
-            return this;
-        }
-
         public RoleDto build() {
-            return new RoleDto(id, code, name, description, permissionIds, permissions, systemRole);
+            return new RoleDto(id, code, name, description, permissionIds, permissions);
         }
     }
 }

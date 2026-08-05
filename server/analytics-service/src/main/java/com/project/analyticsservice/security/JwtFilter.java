@@ -52,8 +52,8 @@ public class JwtFilter extends OncePerRequestFilter {
 
                 List<SimpleGrantedAuthority> authorities = new ArrayList<>();
                 authorities.add(new SimpleGrantedAuthority(role));
-                addRoleAuthorities(authorities, claims.get("roles"));
-                addPermissionAuthorities(authorities, claims.get("permissions"));
+                addAuthorities(authorities, claims.get("roles"));
+                addAuthorities(authorities, claims.get("permissions"));
 
                 UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
                         claims.getSubject(), null, authorities);
@@ -75,25 +75,11 @@ public class JwtFilter extends OncePerRequestFilter {
         return null;
     }
 
-    private void addRoleAuthorities(List<SimpleGrantedAuthority> authorities, Object claim) {
+    private void addAuthorities(List<SimpleGrantedAuthority> authorities, Object claim) {
         if (claim instanceof Collection<?> values) {
             values.stream()
                     .map(String::valueOf)
                     .filter(value -> !value.isBlank())
-                    .map(value -> value.startsWith("ROLE_") ? value : "ROLE_" + value)
-                    .map(SimpleGrantedAuthority::new)
-                    .filter(authority -> !authorities.contains(authority))
-                    .forEach(authorities::add);
-        }
-    }
-
-    private void addPermissionAuthorities(List<SimpleGrantedAuthority> authorities, Object claim) {
-        if (claim instanceof Collection<?> values) {
-            values.stream()
-                    .map(String::valueOf)
-                    .filter(value -> !value.isBlank())
-                    .filter(value -> !value.startsWith("ROLE_")
-                            && !"PERM_ROOT_ACCESS".equals(value))
                     .map(SimpleGrantedAuthority::new)
                     .filter(authority -> !authorities.contains(authority))
                     .forEach(authorities::add);

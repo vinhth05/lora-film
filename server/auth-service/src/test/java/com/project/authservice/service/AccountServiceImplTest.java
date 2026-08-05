@@ -7,7 +7,6 @@ import com.project.authservice.exception.BusinessException;
 import com.project.authservice.repository.AccountRepository;
 import com.project.authservice.repository.RoleRepository;
 import com.project.authservice.service.impl.AccountServiceImpl;
-import com.project.authservice.security.AuthorizationPolicy;
 import jakarta.servlet.http.HttpServletRequest;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,16 +43,13 @@ class AccountServiceImplTest {
     private org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
     @Mock
     private com.project.authservice.event.publisher.AuthAccountEventPublisher eventPublisher;
-    @Mock
-    private AuthorizationPolicy authorizationPolicy;
 
     private AccountServiceImpl service;
 
     @BeforeEach
     void setUp() {
         service = new AccountServiceImpl(accountRepository, roleRepository, auditLogService,
-                request, credentialRevocationService, authOutboxService, passwordEncoder, eventPublisher,
-                authorizationPolicy);
+                request, credentialRevocationService, authOutboxService, passwordEncoder, eventPublisher);
     }
 
     @Test
@@ -98,35 +94,6 @@ class AccountServiceImplTest {
         verify(credentialRevocationService, never()).revokeAll(any());
     }
 
-    @Test
-    void operatorCannotLockOwnAccount() {
-        Account account = account(10L, role(1L, "ADMIN"), AccountStatus.ACTIVE);
-        when(accountRepository.findById(10L)).thenReturn(Optional.of(account));
-        when(authorizationPolicy.currentAccountId()).thenReturn(10L);
-
-        assertThatThrownBy(() -> service.updateAccountStatus(10L, AccountStatus.LOCKED))
-                .isInstanceOf(BusinessException.class)
-                .hasMessageContaining("own account");
-
-        verify(accountRepository, never()).save(any());
-    }
-
-    @Test
-    void lastActiveAdministratorCannotBeLocked() {
-        Account account = account(10L, role(1L, "ADMIN"), AccountStatus.ACTIVE);
-        account.setIsEnabled(true);
-        account.setIsDeleted(false);
-        when(accountRepository.findById(10L)).thenReturn(Optional.of(account));
-        when(authorizationPolicy.currentAccountId()).thenReturn(99L);
-        when(accountRepository.countActiveAccountsByRoleCode("ADMIN", AccountStatus.ACTIVE)).thenReturn(1L);
-
-        assertThatThrownBy(() -> service.updateAccountStatus(10L, AccountStatus.LOCKED))
-                .isInstanceOf(BusinessException.class)
-                .hasMessageContaining("last active administrator");
-
-        verify(accountRepository, never()).save(any());
-    }
-
     private Account account(Long id, Role role, AccountStatus status) {
         return Account.builder()
                 .id(id)
@@ -138,6 +105,6 @@ class AccountServiceImplTest {
     }
 
     private Role role(Long id, String name) {
-        return Role.builder().id(id).code(name).roleName(name).build();
+        return Role.builder().id(id).roleName(name).build();
     }
 }

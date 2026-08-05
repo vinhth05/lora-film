@@ -410,7 +410,7 @@ export default function AdminPaymentsPage() {
               {activeTab === 'refunds' && 'Mỗi dòng là một khoản tiền trả lại khách; yêu cầu tự động được đánh dấu riêng.'}
               {activeTab === 'reconciliations' && 'Chỉ kết luận sau khi đã kiểm tra nhà cung cấp và trạng thái đơn.'}
               {activeTab === 'webhooks' && 'Thông báo máy chủ nhận trực tiếp từ cổng thanh toán.'}
-              {activeTab === 'outbox' && 'Tác vụ chuyển kết quả sang hệ thống đặt vé và báo cáo.'}
+              {activeTab === 'outbox' && 'Tác vụ chuyển kết quả sang Booking và hệ thống báo cáo.'}
             </p>
           </div>
           {!isAdmin && (
@@ -663,7 +663,7 @@ function RefundTable({ items, navigate, isAdmin, onRetry }) {
             <td className="font-black text-brand-orange">{money(item.amount, item.currency)}</td>
             <td>
               <span className={`rounded-full border px-2.5 py-1 text-[10px] font-black ${badge(item.status)}`}>
-                {REFUND_STATUS_LABELS[item.status] || 'Chưa xác định'}
+                {REFUND_STATUS_LABELS[item.status] || item.status}
               </span>
               {item.failureMessage && (
                 <span className="mt-2 block max-w-[230px] text-xs text-red-300">
@@ -863,7 +863,7 @@ function OperationTable({
                   </button>
                 ) : (
                   <span className="text-xs text-zinc-600">
-                    {canReplay ? 'Chỉ quản trị viên được xử lý' : 'Không cần thao tác'}
+                    {canReplay ? 'Chỉ Admin được xử lý' : 'Không cần thao tác'}
                   </span>
                 )}
               </td>

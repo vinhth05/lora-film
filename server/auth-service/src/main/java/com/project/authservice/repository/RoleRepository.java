@@ -15,6 +15,4 @@ public interface RoleRepository extends JpaRepository<Role, Long> {
 	boolean existsByCode(String code);
 
 	boolean existsByRoleNameIgnoreCase(String roleName);
-
-	boolean existsByPermissionsId(Long permissionId);
 }

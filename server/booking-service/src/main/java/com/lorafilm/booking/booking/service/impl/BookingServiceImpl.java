@@ -1147,8 +1147,6 @@ public class BookingServiceImpl implements BookingService {
 
     private String bookingChannel() {
         if (securityContextService.hasRole("EMPLOYEE")
-                || securityContextService.hasRole("STAFF")
-                || securityContextService.hasRole("SUPERVISOR")
                 || securityContextService.hasRole("OPERATIONS_MANAGER")) {
             return "BOX_OFFICE";
         }

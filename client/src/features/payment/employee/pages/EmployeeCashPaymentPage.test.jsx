@@ -1,5 +1,4 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import EmployeeCashPaymentPage from './EmployeeCashPaymentPage';
 import {
@@ -45,11 +44,7 @@ describe('EmployeeCashPaymentPage', () => {
       changeAmount: 75000,
     });
 
-    render(
-      <MemoryRouter>
-        <EmployeeCashPaymentPage />
-      </MemoryRouter>,
-    );
+    render(<EmployeeCashPaymentPage />);
 
     fireEvent.change(screen.getByPlaceholderText(/Nhập mã đơn LORAFILM/), {
       target: { value: 'LORAFILM-20260729-000001' },

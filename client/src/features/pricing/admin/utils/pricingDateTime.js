@@ -21,14 +21,14 @@ const zonedParts = (instant, timezone) => {
 export const cinemaLocalDateTimeToInstant = (value, timezone) => {
   const match = LOCAL_DATE_TIME_PATTERN.exec(value || '');
   if (!match || !timezone?.trim()) {
-    throw new Error('Vui lòng nhập đầy đủ ngày giờ và múi giờ của rạp');
+    throw new Error('Cinema-local date/time and timezone are required');
   }
   const desired = match.slice(1).map(Number);
   const desiredAsUtc = Date.UTC(
     desired[0], desired[1] - 1, desired[2], desired[3], desired[4],
   );
   if (!Number.isFinite(desiredAsUtc)) {
-    throw new Error('Ngày giờ của rạp không hợp lệ');
+    throw new Error('Cinema-local date/time is invalid');
   }
 
   let candidate = desiredAsUtc;
@@ -42,7 +42,7 @@ export const cinemaLocalDateTimeToInstant = (value, timezone) => {
 
   const resolvedParts = zonedParts(candidate, timezone);
   if (!resolvedParts.every((part, index) => part === desired[index])) {
-    throw new Error('Thời gian này không tồn tại trong múi giờ của rạp. Vui lòng chọn thời gian khác');
+    throw new Error('Cinema-local date/time does not exist in the configured timezone');
   }
   return new Date(candidate).toISOString();
 };

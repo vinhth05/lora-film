@@ -401,7 +401,7 @@ export default function AdminBookingDashboardPage() {
       case 'CANCELLED': return 'Đã hủy';
       case 'EXPIRED': return 'Hết hạn';
       case 'REFUNDED': return 'Hoàn tiền';
-      default: return 'Chưa xác định';
+      default: return bStatus;
     }
   };
 

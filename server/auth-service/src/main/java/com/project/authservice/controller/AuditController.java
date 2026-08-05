@@ -20,7 +20,7 @@ public class AuditController {
     private final AuditLogService auditLogService;
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN') or hasAuthority('AUTH_AUDIT_VIEW')")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('SYSTEM_CONFIGURATION')")
     public ResponseEntity<ApiResponse<Page<AuditLogDto>>> getAuditLogs(
             @RequestParam(required = false) String keyword, Pageable pageable) {
         log.info("Get audit logs called");

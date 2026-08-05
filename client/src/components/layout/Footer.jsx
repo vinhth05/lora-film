@@ -75,8 +75,8 @@ export default function Footer() {
       </div>
       <div className="bg-zinc-950 border-t border-zinc-900/60">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs text-zinc-500 text-center md:text-left">
-          <span>© 2026 LoraFilm. Đặt vé theo cách của bạn. Đã đăng ký bản quyền.</span>
-          <span className="text-[10px] text-zinc-600 font-medium">Cơ sở hoạt động: Trường Đại học FPT.</span>
+          <span>© 2026 LoraFilm. Movie Tickets, Your Way. All rights reserved.</span>
+          <span className="text-[10px] text-zinc-600 font-medium">Cơ sở hoạt động: FPT University.</span>
         </div>
       </div>
     </footer>

@@ -46,7 +46,7 @@ export default function AdminFinancePage() {
       setReport(await getTopMoviesByRevenue({ ...dateRange, limit: 10 }));
     } catch {
       setReport(null);
-      setError('Không thể tải báo cáo doanh thu từ hệ thống phân tích.');
+      setError('Không thể tải báo cáo doanh thu từ Analytics Service.');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -75,7 +75,7 @@ export default function AdminFinancePage() {
             Báo cáo doanh thu
           </h1>
           <p className="mt-1 text-sm text-zinc-400">
-            Dữ liệu xếp hạng phim được lấy trực tiếp từ hệ thống phân tích.
+            Dữ liệu xếp hạng phim được lấy trực tiếp từ Analytics Service.
           </p>
         </div>
 
@@ -120,7 +120,7 @@ export default function AdminFinancePage() {
               Doanh thu theo phim
             </h2>
             <p className="mt-1 text-xs text-zinc-500">
-              Xếp hạng theo dữ liệu tổng hợp hiện có của hệ thống phân tích.
+              Xếp hạng theo dữ liệu tổng hợp hiện có của Analytics Service.
             </p>
           </div>
           {report?.lastUpdatedAt && (
@@ -131,14 +131,14 @@ export default function AdminFinancePage() {
         </div>
 
         {loading ? (
-          <LoadingState message="Đang tải báo cáo từ hệ thống phân tích..." />
+          <LoadingState message="Đang tải báo cáo từ Analytics Service..." />
         ) : error ? (
           <ErrorState message={error} onRetry={() => loadReport()} />
         ) : movies.length === 0 ? (
           <EmptyState
             icon={BarChart3}
             message="Chưa có dữ liệu doanh thu"
-            description="Hệ thống phân tích chưa ghi nhận doanh thu phim trong khoảng thời gian đã chọn."
+            description="Analytics Service chưa ghi nhận doanh thu phim trong khoảng thời gian đã chọn."
           />
         ) : (
           <div className="mt-6 space-y-5">

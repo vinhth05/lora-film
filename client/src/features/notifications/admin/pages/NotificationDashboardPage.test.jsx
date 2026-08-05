@@ -44,11 +44,11 @@ describe('NotificationDashboardPage', () => {
         );
 
         expect(await screen.findByRole('heading', {
-            name: 'Tổng quan hệ thống thông báo',
+            name: 'Notification control room',
         })).toBeInTheDocument();
         expect(screen.getByText('83.3%')).toBeInTheDocument();
         expect(screen.getByText('1234567890')).toBeInTheDocument();
-        expect(screen.getByText('Chờ gửi lại')).toBeInTheDocument();
+        expect(screen.getByText('RETRY SCHEDULED')).toBeInTheDocument();
     });
 
     it('shows a recoverable error state when the operations API is unavailable', async () => {
@@ -62,11 +62,9 @@ describe('NotificationDashboardPage', () => {
             </MemoryRouter>,
         );
 
-        expect(await screen.findByText('Không thể tải dữ liệu thông báo'))
+        expect(await screen.findByText('Unable to load notification data'))
             .toBeInTheDocument();
-        expect(screen.getByText('Không thể tải số liệu tổng quan thông báo. Vui lòng thử lại sau.'))
-            .toBeInTheDocument();
-        expect(screen.queryByText('notification API unavailable')).not.toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Thử lại' })).toBeInTheDocument();
+        expect(screen.getByText('notification API unavailable')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
     });
 });

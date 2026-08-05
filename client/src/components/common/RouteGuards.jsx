@@ -1,14 +1,5 @@
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
-import {
-    isCustomerRole,
-    PROFILE_COMPLETION_PATH,
-    requiresProfileCompletion
-} from "@/features/auth/profileCompletion";
-import {
-    EMPLOYEE_LANDING_PATH,
-    isFrontlineEmployeeRole
-} from "@/features/auth/employeeLanding";
 
 export function PageLoader() {
     return (
@@ -69,7 +60,8 @@ export function PermissionRoute({ children, requiredPermissions = [], requireAll
 
     const permissions = user?.permissions || [];
     const normalizedRole = String(user?.role || "").replace(/^ROLE_/, "");
-    const hasSuperAdminAccess = normalizedRole === "ADMIN";
+    const hasSuperAdminAccess = normalizedRole === "ADMIN"
+        || permissions.includes("PERM_ROOT_ACCESS");
     const allowed = hasSuperAdminAccess || requiredPermissions.length === 0 || (
         requireAll
             ? requiredPermissions.every((permission) => permissions.includes(permission))
@@ -88,46 +80,8 @@ export function AdminRedirectGuard({ children }) {
     }
 
     const normalizedRole = userRole ? userRole.replace(/^ROLE_/, "") : "";
-    if (isAuthenticated && isFrontlineEmployeeRole(normalizedRole) && location.pathname === "/") {
-        return <Navigate to={EMPLOYEE_LANDING_PATH} replace />;
-    }
     if (isAuthenticated && normalizedRole === "ADMIN" && location.pathname === "/") {
         return <Navigate to="/admin" replace />;
-    }
-
-    return children;
-}
-
-export function CustomerProfileCompletionGuard({ children }) {
-    const {
-        isAuthenticated,
-        userRole,
-        isInitializing,
-        profile,
-        profileLoading,
-        profilePending,
-        profileError
-    } = useAuth();
-    const location = useLocation();
-
-    if (!isAuthenticated || !isCustomerRole(userRole)) {
-        return children;
-    }
-
-    if (isInitializing || profileLoading) {
-        return <PageLoader />;
-    }
-
-    const isProfilePage = location.pathname === "/profile";
-    const profileUnavailable = profilePending || profileError;
-    if (!isProfilePage && (profileUnavailable || requiresProfileCompletion(userRole, profile))) {
-        return (
-            <Navigate
-                to={PROFILE_COMPLETION_PATH}
-                state={{ from: location, profileCompletionRequired: true }}
-                replace
-            />
-        );
     }
 
     return children;

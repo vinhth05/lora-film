@@ -42,7 +42,7 @@ export default function AdminAuthAuditPage() {
       
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
         <Input 
-          placeholder="Tìm kiếm hành động, địa chỉ IP hoặc mã tài khoản..." 
+          placeholder="Tìm kiếm hành động, IP, hoặc accountId..." 
           value={query.keyword}
           onChange={e => setQuery(prev => ({ ...prev, keyword: e.target.value, page: 0 }))} 
         />
@@ -57,7 +57,7 @@ export default function AdminAuthAuditPage() {
                 <th className="p-4">Hành động</th>
                 <th className="p-4">Tài khoản (ID)</th>
                 <th className="p-4">Địa chỉ IP</th>
-                <th className="p-4">Trình duyệt / thiết bị</th>
+                <th className="p-4">User Agent</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-800">

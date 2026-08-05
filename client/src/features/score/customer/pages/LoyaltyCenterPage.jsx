@@ -44,7 +44,7 @@ export default function LoyaltyCenterPage() {
           <div className="space-y-3">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-orange/10 border border-brand-orange/20 text-brand-orange">
               <Award className="h-4 w-4" />
-              <span className="text-[10px] font-black uppercase tracking-widest">Chương trình khách hàng thân thiết</span>
+              <span className="text-[10px] font-black uppercase tracking-widest">Vietnam Tours Loyalty</span>
             </div>
             <h1 className="text-3xl md:text-4xl font-black tracking-tight text-white">
               Khách hàng Thành viên

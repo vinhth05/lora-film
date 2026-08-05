@@ -28,7 +28,7 @@ const MONITORING_CARDS = [
   {
     key: 'paymentFailed',
     title: 'Thanh toán thất bại',
-    description: 'Tổng đơn đặt vé có trạng thái thanh toán thất bại',
+    description: 'Tổng Booking có payment status FAILED',
     icon: AlertTriangle,
     iconClass: 'text-red-400',
     iconBackground: 'border-red-500/20 bg-red-500/10'
@@ -36,7 +36,7 @@ const MONITORING_CARDS = [
   {
     key: 'expiredBooking',
     title: 'Đơn đã hết hạn',
-    description: 'Tổng đơn đặt vé đã hết hạn',
+    description: 'Tổng Booking ở trạng thái EXPIRED',
     icon: Clock3,
     iconClass: 'text-amber-400',
     iconBackground: 'border-amber-500/20 bg-amber-500/10'
@@ -44,7 +44,7 @@ const MONITORING_CARDS = [
   {
     key: 'pendingRetry',
     title: 'Tác vụ chờ đồng bộ lại',
-    description: 'Tác vụ đồng bộ lại đang chờ xử lý',
+    description: 'Retry task đang ở trạng thái PENDING',
     icon: RotateCcw,
     iconClass: 'text-sky-400',
     iconBackground: 'border-sky-500/20 bg-sky-500/10'
@@ -178,7 +178,7 @@ export default function AdminDashboardView() {
           <section>
             <div className="flex items-center gap-2 mb-4">
               <Activity className="w-5 h-5 text-emerald-400" />
-              <h2 className="text-sm font-bold text-zinc-300 uppercase tracking-widest">Giám sát đặt vé</h2>
+              <h2 className="text-sm font-bold text-zinc-300 uppercase tracking-widest">Giám sát Đặt vé (Booking)</h2>
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
               {MONITORING_CARDS.map(card => {

@@ -100,21 +100,4 @@ describe('CustomerNotificationCenter', () => {
     expect(await screen.findByText('Điểm thưởng vừa được cộng')).toBeInTheDocument();
     expect(screen.queryByText('Vé xem phim')).not.toBeInTheDocument();
   });
-
-  it('shows a Vietnamese message instead of a raw technical service error', async () => {
-    notificationCustomerService.list.mockRejectedValue(
-      new Error('notification database connection refused')
-    );
-
-    render(
-      <MemoryRouter>
-        <CustomerNotificationCenter />
-      </MemoryRouter>
-    );
-
-    expect(await screen.findByText('Không thể tải thông báo lúc này. Vui lòng thử lại sau.'))
-      .toBeInTheDocument();
-    expect(screen.queryByText('notification database connection refused'))
-      .not.toBeInTheDocument();
-  });
 });

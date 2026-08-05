@@ -279,7 +279,7 @@ const walletGroupKey = (item) => {
 };
 
 const groupMeta = {
-  wallet: { label: "Ưu đãi trong ví", icon: WalletCards },
+  wallet: { label: "Voucher trong ví", icon: WalletCards },
   claimable: { label: "Có thể nhận vào ví", icon: Gift },
   unavailable: { label: "Không khả dụng", icon: AlertCircle },
 };
@@ -478,7 +478,7 @@ export default function PromotionChooser({
       return [
         {
           key: "system",
-          label: "Ưu đãi hệ thống",
+          label: "Voucher hệ thống",
           icon: Globe2,
           items: visible,
         },
@@ -541,7 +541,7 @@ export default function PromotionChooser({
                 Chọn ưu đãi
               </h2>
               <p className="mt-1 text-xs text-zinc-500">
-                {catalog.length} ưu đãi đang có
+                {catalog.length} voucher và ưu đãi hệ thống
               </p>
             </div>
           </div>
@@ -572,8 +572,8 @@ export default function PromotionChooser({
         <div className="border-b border-zinc-800 px-5 py-3">
           <div className="mb-3 grid grid-cols-2 gap-1 rounded-lg bg-zinc-950 p-1">
             {[
-              { key: "wallet", label: "Ưu đãi trong ví", icon: WalletCards },
-              { key: "system", label: "Ưu đãi hệ thống", icon: Globe2 },
+              { key: "wallet", label: "Voucher ví", icon: WalletCards },
+              { key: "system", label: "Voucher hệ thống", icon: Globe2 },
             ].map(({ key, label, icon: Icon }) => (
               <button
                 key={key}
@@ -625,15 +625,15 @@ export default function PromotionChooser({
                 {query
                   ? "Không tìm thấy ưu đãi phù hợp"
                   : activeTab === "system"
-                    ? "Chưa có ưu đãi hệ thống phù hợp"
-                    : "Chưa có ưu đãi trong ví để lựa chọn"}
+                    ? "Chưa có voucher hệ thống phù hợp"
+                    : "Chưa có voucher ví để lựa chọn"}
               </p>
               <p className="mt-1 text-xs leading-5 text-zinc-600">
                 {query
                   ? "Thử tìm bằng tên hoặc mã khác."
                   : activeTab === "system"
-                    ? "Ưu đãi hệ thống đang áp dụng sẽ xuất hiện tại mục này."
-                    : "Ưu đãi đã nhận sẽ xuất hiện tại đây."}
+                    ? "Voucher hệ thống đang chạy sẽ xuất hiện tại tab này."
+                    : "Voucher đã nhận sẽ xuất hiện tại đây."}
               </p>
             </div>
           ) : (

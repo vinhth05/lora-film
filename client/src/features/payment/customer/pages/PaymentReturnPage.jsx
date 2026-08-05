@@ -84,7 +84,7 @@ export default function PaymentReturnPage() {
     success: {
       icon: <CheckCircle2 className="h-12 w-12 text-emerald-400" />,
       title: 'Thanh toán thành công',
-      text: 'Đơn đã được hệ thống đặt vé xác nhận và vé đang sẵn sàng.',
+      text: 'Đơn đã được Booking xác nhận và vé đang sẵn sàng.',
     },
     failed: {
       icon: <AlertTriangle className="h-12 w-12 text-red-400" />,
@@ -118,7 +118,7 @@ export default function PaymentReturnPage() {
         <div className="mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-full bg-zinc-950">
           {content.icon}
         </div>
-        <p className="text-xs font-black uppercase tracking-[0.25em] text-brand-orange">Thanh toán LoraFilm</p>
+        <p className="text-xs font-black uppercase tracking-[0.25em] text-brand-orange">LoraFilm Payment</p>
         <h1 className="mt-3 text-3xl font-black text-white">{content.title}</h1>
         <p className="mx-auto mt-4 max-w-xl leading-7 text-zinc-400">{content.text}</p>
         {paymentPublicId && (

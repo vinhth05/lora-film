@@ -140,7 +140,7 @@ export default function AdminBookingDetailPage() {
       case 'CANCELLED': return 'Đã hủy';
       case 'EXPIRED': return 'Hết hạn';
       case 'REFUNDED': return 'Hoàn tiền';
-      default: return 'Chưa xác định';
+      default: return bStatus || 'PENDING_PAYMENT';
     }
   };
 
@@ -175,7 +175,7 @@ export default function AdminBookingDetailPage() {
       case 'EXPIRED': return 'Giữ ghế đã hết hạn';
       case 'MIXED': return 'Nhiều trạng thái';
       case 'NONE': return 'Không có dữ liệu giữ ghế';
-      default: return 'Chưa ghi nhận';
+      default: return reservationStatus || 'Chưa ghi nhận';
     }
   };
 
@@ -226,7 +226,7 @@ export default function AdminBookingDetailPage() {
       case 'USED': return 'Đã sử dụng';
       case 'CANCELLED': return 'Đã hủy';
       case 'REFUNDED': return 'Đã hoàn tiền';
-      default: return 'Chưa ghi nhận';
+      default: return ticketStatus || 'Chưa ghi nhận';
     }
   };
 
@@ -801,7 +801,7 @@ export default function AdminBookingDetailPage() {
                     </div>
                   ) : (
                     <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-3 text-[10px] leading-relaxed text-zinc-500">
-                      Đơn hiện không có thao tác thủ công phù hợp. Xác nhận thanh toán chỉ được thực hiện từ kết quả hợp lệ của hệ thống thanh toán; hệ thống tự quản lý thời hạn giữ và trả ghế.
+                      Đơn hiện không có thao tác thủ công phù hợp. Xác nhận thanh toán chỉ được thực hiện từ kết quả hợp lệ của Payment; hệ thống tự quản lý thời hạn giữ và trả ghế.
                     </div>
                   )}
 
@@ -834,7 +834,7 @@ export default function AdminBookingDetailPage() {
               ) : (
                 <div className="flex flex-col items-center justify-center p-4 border border-zinc-850 rounded-2xl bg-zinc-950/40 text-center gap-2">
                   <HelpCircle className="w-8 h-8 text-zinc-650" />
-                  <span className="text-[10px] text-zinc-550 font-bold uppercase tracking-wide">Yêu cầu quyền quản trị viên</span>
+                  <span className="text-[10px] text-zinc-550 font-bold uppercase tracking-wide">Yêu cầu quyền Administrator</span>
                   <p className="text-[10px] text-zinc-500">
                     Tài khoản nhân sự của bạn không có đủ quyền thay đổi trạng thái đơn đặt vé.
                   </p>

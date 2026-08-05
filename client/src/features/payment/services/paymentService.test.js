@@ -1,16 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import apiClient from '@/services/apiClient';
-import {
-  createCounterQrPayment,
-  paymentErrorCode,
-  paymentErrorMessage,
-} from './paymentService';
-
-vi.mock('@/services/apiClient', () => ({
-  default: { post: vi.fn() },
-}));
-
-beforeEach(() => vi.clearAllMocks());
+import { describe, expect, it } from 'vitest';
+import { paymentErrorCode, paymentErrorMessage } from './paymentService';
 
 describe('paymentErrorMessage', () => {
   it('maps known backend error codes to clear Vietnamese guidance', () => {
@@ -42,23 +31,5 @@ describe('paymentErrorMessage', () => {
       message: 'The idempotency key was reused with a different request payload',
       response: { data: { message: 'Internal provider failure' } }
     })).toBe('Không thể xử lý thanh toán lúc này. Vui lòng thử lại sau.');
-  });
-});
-
-describe('counter QR payments', () => {
-  it('creates a VNPay attempt without accepting a client-controlled amount', async () => {
-    apiClient.post.mockResolvedValue({
-      data: { data: { paymentPublicId: 'payment-qr-1', status: 'PROCESSING' } },
-    });
-
-    await expect(createCounterQrPayment('booking-1', 'counter-qr-key')).resolves.toEqual({
-      paymentPublicId: 'payment-qr-1',
-      status: 'PROCESSING',
-    });
-    expect(apiClient.post).toHaveBeenCalledWith(
-      '/api/payments',
-      { bookingPublicId: 'booking-1', paymentMethod: 'VNPAY' },
-      { headers: { 'Idempotency-Key': 'counter-qr-key' } },
-    );
   });
 });

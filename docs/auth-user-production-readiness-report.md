@@ -45,9 +45,8 @@ Lombok dependency was introduced.
 - Removed an N+1 customer-profile lookup by adding a bulk account-ID query.
 - Corrected OAuth2 redirect token transport by using a URL fragment and URL encoding instead of
   exposing tokens in the query string.
-- Corrected role/permission enforcement so granular permissions are effective in both Auth and
-  User services. The former magic `PERM_ROOT_ACCESS` escalation was removed by the later
-  enterprise RBAC hardening because only the protected `ADMIN` role may be a global override.
+- Corrected role/permission enforcement so granular permissions and `PERM_ROOT_ACCESS` are
+  effective in both Auth and User services.
 
 ### New or completed features
 
@@ -148,9 +147,8 @@ workflow verification. No known-defective endpoint remains in the reviewed set.
 A temporary `CUSTOMER_VIEW` role was verified live: customer listing returned 200 while employee,
 customer-mutation, dashboard, and role-administration endpoints returned 403. The browser landed
 the role on `/admin/members`, hid HR/System navigation, and had no horizontal overflow.
-The former `PERM_ROOT_ACCESS` behavior described by this historical test was retired in the
-enterprise RBAC hardening. Custom permissions can no longer promote a token to administrator.
-All temporary roles and permissions were removed and the test account was restored.
+`PERM_ROOT_ACCESS` was also verified live against Auth and User administrative endpoints. All
+temporary roles and permissions were removed and the test account was restored.
 
 ## 6. Security Review
 

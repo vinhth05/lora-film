@@ -13,7 +13,7 @@ import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
  
 import java.io.IOException;
-import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
  
 @Component
@@ -68,18 +68,6 @@ public class JwtFilter extends OncePerRequestFilter {
                 if (authorities.isEmpty()) {
                     authorities.add(new SimpleGrantedAuthority("ROLE_USER"));
                     authorities.add(new SimpleGrantedAuthority("USER"));
-                }
-
-                Object permissionsClaim = claims.get("permissions");
-                if (permissionsClaim instanceof Collection<?> permissions) {
-                    permissions.stream()
-                            .map(String::valueOf)
-                            .filter(StringUtils::hasText)
-                            .filter(permission -> !permission.startsWith("ROLE_")
-                                    && !"PERM_ROOT_ACCESS".equals(permission))
-                            .map(SimpleGrantedAuthority::new)
-                            .filter(authority -> !authorities.contains(authority))
-                            .forEach(authorities::add);
                 }
 
                 // [TODO - RE-ENABLE WHEN RBAC IS READY]: Map roles to granular permissions for Score Service

@@ -110,17 +110,17 @@ export default function AdminScoreAuditLogsPage() {
       {/* Filter Bar */}
       <form onSubmit={handleSearch} className="bg-zinc-900/40 backdrop-blur-md p-6 rounded-[2rem] border border-zinc-800/50 shadow-xl shadow-black/10 flex flex-col sm:flex-row gap-5 items-end">
         <div className="flex-1 w-full">
-          <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-2">Lọc theo mã khách hàng</label>
+          <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-2">Lọc theo User ID</label>
           <input
             type="number"
             value={filterUserId}
             onChange={(e) => setFilterUserId(e.target.value)}
-            placeholder="Mã khách hàng..."
+            placeholder="ID khách hàng..."
             className="w-full bg-black/20 border border-zinc-800/80 rounded-2xl px-5 py-3.5 text-xs text-white font-mono placeholder-zinc-600 focus:outline-none focus:border-brand-orange/50 transition-colors shadow-inner"
           />
         </div>
         <div className="flex-1 w-full">
-          <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-2">Lọc theo thao tác</label>
+          <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-2">Lọc theo thao tác (Action)</label>
           <select
             value={filterAction}
             onChange={(e) => setFilterAction(e.target.value)}
@@ -155,14 +155,14 @@ export default function AdminScoreAuditLogsPage() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-zinc-800/50 text-[10px] font-black tracking-widest text-zinc-500 uppercase">
-                <th className="py-4 px-4">Mã</th>
+                <th className="py-4 px-4">ID</th>
                 <th className="py-4 px-4">Thời gian</th>
-                <th className="py-4 px-4">Người thao tác</th>
-                <th className="py-4 px-4">Mã khách hàng</th>
-                <th className="py-4 px-4">Hành động</th>
-                <th className="py-4 px-4">Phương thức / đường dẫn</th>
-                <th className="py-4 px-4">Địa chỉ IP</th>
-                <th className="py-4 px-4 text-right">Trạng thái HTTP</th>
+                <th className="py-4 px-4">Operator</th>
+                <th className="py-4 px-4">User ID</th>
+                <th className="py-4 px-4">Action</th>
+                <th className="py-4 px-4">Method / URI</th>
+                <th className="py-4 px-4">IP Address</th>
+                <th className="py-4 px-4 text-right">HTTP Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-800/30 text-xs text-zinc-300">

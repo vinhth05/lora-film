@@ -329,7 +329,7 @@ export default function AutoLayoutWizardModal({ isOpen, onClose, onApply, curren
                         <span className={`text-sm font-black uppercase tracking-wider ${strategy === 'AUTO' ? 'text-brand-orange' : 'text-zinc-300'}`}>Hệ thống tự đề xuất</span>
                       </div>
                       <p className="text-xs text-zinc-400 leading-relaxed font-medium">
-                        Áp dụng tỷ lệ tối ưu: khoảng 30% ghế thường ở các hàng đầu, 50% ghế VIP ở giữa phòng và 20% ghế đôi ở các hàng cuối. Tự động xếp 2 ghế hỗ trợ.
+                        Áp dụng tỷ lệ tối ưu: ~30% Standard ở các hàng đầu, ~50% VIP ở giữa phòng, và ~20% Couple ở các hàng cuối. Tự động xếp 2 ghế Hỗ trợ.
                       </p>
                     </div>
 
@@ -346,7 +346,7 @@ export default function AutoLayoutWizardModal({ isOpen, onClose, onApply, curren
                         <span className={`text-sm font-black uppercase tracking-wider ${strategy === 'ALL_STANDARD' ? 'text-brand-orange' : 'text-zinc-300'}`}>Toàn bộ là ghế Thường</span>
                       </div>
                       <p className="text-xs text-zinc-400 leading-relaxed font-medium">
-                        Trải đều ghế thường cho toàn bộ sơ đồ. Bạn sẽ tự dùng công cụ cọ để đổi sang ghế VIP hoặc ghế đôi sau.
+                        Trải đều ghế Standard (Thường) cho toàn bộ sơ đồ. Bạn sẽ tự dùng cọ (Brush) để đổi màu VIP/Couple sau.
                       </p>
                     </div>
                   </div>
@@ -372,7 +372,7 @@ export default function AutoLayoutWizardModal({ isOpen, onClose, onApply, curren
                       <span className="text-lg font-black text-rose-500 leading-none">{stats.vip}</span>
                     </div>
                     <div className="bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-2 text-center">
-                      <span className="block text-[10px] text-zinc-500 font-bold uppercase tracking-wider mb-0.5">Ghế đôi</span>
+                      <span className="block text-[10px] text-zinc-500 font-bold uppercase tracking-wider mb-0.5">Couple</span>
                       <span className="text-lg font-black text-pink-500 leading-none">{stats.couple}</span>
                     </div>
                   </div>

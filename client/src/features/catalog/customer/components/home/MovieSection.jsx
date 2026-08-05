@@ -298,7 +298,7 @@ export default function MovieGrid({ onSelectMovie, onNavigate, activeTab: propAc
             <button
               onClick={() => setActiveTrailerUrl(null)}
               className="absolute top-4 right-4 bg-zinc-900/80 text-zinc-400 hover:text-white p-2 rounded-full transition-colors z-20 cursor-pointer"
-              aria-label="Đóng đoạn giới thiệu phim"
+              aria-label="Close trailer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -306,7 +306,7 @@ export default function MovieGrid({ onSelectMovie, onNavigate, activeTab: propAc
             {/* Secure Video IFrame Instance */}
             <iframe
               src={`${activeTrailerUrl}?autoplay=1&rel=0&modestbranding=1`}
-              title="Trình phát đoạn giới thiệu phim LoraFilm"
+              title="LoraFilm Cinematic Trailer Player"
               className="w-full h-full border-0"
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               allowFullScreen

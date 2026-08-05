@@ -336,8 +336,8 @@ export default function AdminPaymentDetailPage() {
             icon={Wrench}
             title="Định danh kỹ thuật"
             rows={[
-              ['UUID giao dịch', payment.paymentPublicId],
-              ['UUID đơn đặt vé', payment.bookingPublicId],
+              ['Payment UUID', payment.paymentPublicId],
+              ['Booking UUID', payment.bookingPublicId],
               ['Mã giao dịch nhà cung cấp', payment.externalTransactionId || 'Chưa ghi nhận'],
               ['Trạng thái nội bộ', payment.status],
               ['Trạng thái giao nhận', payment.bookingDeliveryStatus || 'Chưa ghi nhận'],
@@ -441,7 +441,7 @@ function RefundSection({
                         ? 'border-red-500/30 bg-red-500/10 text-red-400'
                         : 'border-amber-500/30 bg-amber-500/10 text-amber-300'
                   }`}>
-                    {REFUND_STATUS_LABELS[refund.status] || 'Chưa xác định'}
+                    {REFUND_STATUS_LABELS[refund.status] || refund.status}
                   </span>
                   {refund.automatic && (
                     <span className="rounded-full bg-sky-500/10 px-2 py-1 text-[10px] font-bold text-sky-300">

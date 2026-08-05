@@ -124,21 +124,9 @@ public class Account {
 
 	public Role getRole() {
 		if (roles != null && !roles.isEmpty()) {
-			return roles.stream()
-					.sorted(java.util.Comparator
-							.comparing((Role role) -> !"ADMIN".equalsIgnoreCase(roleCode(role)))
-							.thenComparing(Account::roleCode))
-					.findFirst()
-					.orElse(null);
+			return roles.iterator().next();
 		}
 		return null;
-	}
-
-	private static String roleCode(Role role) {
-		if (role == null) {
-			return "";
-		}
-		return role.getCode() == null ? String.valueOf(role.getRoleName()) : role.getCode();
 	}
 
 	public void setRole(Role role) {

@@ -407,27 +407,27 @@ export default function AdminRoomEditPage() {
     switch (initialStatus) {
       case 'DRAFT':
         return [
-          { value: 'DRAFT', label: 'Bản nháp' },
-          { value: 'ACTIVE', label: 'Hoạt động' },
-          { value: 'INACTIVE', label: 'Ngưng hoạt động' }
+          { value: 'DRAFT', label: 'Bản nháp (DRAFT)' },
+          { value: 'ACTIVE', label: 'Hoạt động (ACTIVE)' },
+          { value: 'INACTIVE', label: 'Ngưng hoạt động (INACTIVE)' }
         ];
       case 'ACTIVE':
         return [
-          { value: 'ACTIVE', label: 'Hoạt động' },
+          { value: 'ACTIVE', label: 'Hoạt động (ACTIVE)' },
           { value: 'MAINTENANCE', label: 'Bảo trì (MAINTENANCE)' },
-          { value: 'INACTIVE', label: 'Ngưng hoạt động' }
+          { value: 'INACTIVE', label: 'Ngưng hoạt động (INACTIVE)' }
         ];
       case 'MAINTENANCE':
         return [
           { value: 'MAINTENANCE', label: 'Bảo trì (MAINTENANCE)' },
-          { value: 'ACTIVE', label: 'Hoạt động' },
-          { value: 'INACTIVE', label: 'Ngưng hoạt động' }
+          { value: 'ACTIVE', label: 'Hoạt động (ACTIVE)' },
+          { value: 'INACTIVE', label: 'Ngưng hoạt động (INACTIVE)' }
         ];
       case 'INACTIVE':
         return [
-          { value: 'INACTIVE', label: 'Ngưng hoạt động' },
-          { value: 'DRAFT', label: 'Bản nháp' },
-          { value: 'ACTIVE', label: 'Hoạt động' }
+          { value: 'INACTIVE', label: 'Ngưng hoạt động (INACTIVE)' },
+          { value: 'DRAFT', label: 'Bản nháp (DRAFT)' },
+          { value: 'ACTIVE', label: 'Hoạt động (ACTIVE)' }
         ];
       default:
         return [{ value: initialStatus, label: initialStatus }];

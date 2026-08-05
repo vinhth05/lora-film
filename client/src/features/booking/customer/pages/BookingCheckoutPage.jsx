@@ -859,7 +859,7 @@ export default function BookingCheckoutPage() {
       requestSelection.selectedPromotionPublicIds.length === 0
     ) {
       setPromotionError(
-        "Phiếu ưu đãi sự kiện cần được nhận vào ví trước khi sử dụng.",
+        "Voucher sự kiện cần được nhận vào ví trước khi sử dụng.",
       );
       return;
     }
@@ -890,7 +890,7 @@ export default function BookingCheckoutPage() {
         );
         throw new Error(
           evaluation?.reason ||
-            "Ưu đãi chưa tạo ra mức giảm cho đơn hàng hiện tại.",
+            "Voucher chưa tạo ra mức giảm cho đơn hàng hiện tại.",
         );
       }
       setSelectedPromotion(promotion);
@@ -903,7 +903,7 @@ export default function BookingCheckoutPage() {
       setPromotionError(
         getBookingErrorMessage(
           requestError,
-          "Ưu đãi này không thể áp dụng cho đơn hiện tại.",
+          "Voucher này không thể áp dụng cho đơn hiện tại.",
         ),
       );
     } finally {
@@ -925,7 +925,7 @@ export default function BookingCheckoutPage() {
       setPromotionError(
         getBookingErrorMessage(
           requestError,
-          "Không thể nhận phiếu ưu đãi sự kiện lúc này.",
+          "Không thể nhận voucher sự kiện lúc này.",
         ),
       );
       throw requestError;
@@ -991,7 +991,7 @@ export default function BookingCheckoutPage() {
       setPromotionError(
         getBookingErrorMessage(
           requestError,
-          "Mã ưu đãi không hợp lệ hoặc chưa đủ điều kiện.",
+          "Mã coupon không hợp lệ hoặc chưa đủ điều kiện.",
         ),
       );
     } finally {
@@ -1130,7 +1130,7 @@ export default function BookingCheckoutPage() {
     try {
       await cancelBooking(
         bookingId,
-        "Khách hàng chủ động hủy đặt chỗ tại bước thanh toán",
+        "Khách hàng chủ động hủy đặt chỗ tại checkout",
       );
       setCancelModalOpen(false);
       navigate("/movies");
@@ -1835,7 +1835,7 @@ export default function BookingCheckoutPage() {
                     <div className="min-w-0 flex-1">
                       <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-3 gap-y-1">
                         <p className="min-w-0 break-words text-xs font-black text-white">
-                          {selectedPromotion.name || "Ưu đãi LoraFilm"}
+                          {selectedPromotion.name || "Voucher LoraFilm"}
                         </p>
                         <span className="shrink-0 text-xs font-black text-emerald-400">
                           {voucherDiscountSummary(selectedPromotion)}
@@ -1851,7 +1851,7 @@ export default function BookingCheckoutPage() {
                       type="button"
                       onClick={() => void clearPromotionSelection()}
                       disabled={promotionLoading}
-                      aria-label="Bỏ chọn ưu đãi"
+                      aria-label="Bỏ chọn voucher"
                       className="-mr-1 -mt-1 shrink-0 rounded-lg p-2 text-zinc-500 transition-colors hover:bg-zinc-800 hover:text-white disabled:opacity-40"
                     >
                       <X className="h-4 w-4" />
@@ -1870,7 +1870,7 @@ export default function BookingCheckoutPage() {
                       disabled={isExpired || promotionLoading}
                       className="h-9 rounded-lg border border-zinc-700 px-3 text-[10px] font-black uppercase text-zinc-300 transition-colors hover:border-zinc-500 hover:text-white disabled:opacity-40"
                     >
-                      Chỉnh ưu đãi
+                      Chỉnh voucher
                     </button>
                   </div>
                 </div>
@@ -1892,7 +1892,7 @@ export default function BookingCheckoutPage() {
                       <button
                         type="button"
                         onClick={() => void clearPromotionSelection()}
-                        aria-label="Bỏ mã ưu đãi"
+                        aria-label="Bỏ coupon"
                         className="p-2 text-zinc-500 hover:text-white"
                       >
                         <X className="h-4 w-4" />
@@ -1935,8 +1935,8 @@ export default function BookingCheckoutPage() {
                     }
                   }}
                   disabled={isExpired || promotionLoading}
-                  placeholder="Mã ưu đãi"
-                  aria-label="Mã ưu đãi"
+                  placeholder="Mã coupon"
+                  aria-label="Mã coupon"
                   className="min-w-0 rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2.5 font-mono text-xs font-bold text-white outline-none focus:border-emerald-500"
                 />
                 <button

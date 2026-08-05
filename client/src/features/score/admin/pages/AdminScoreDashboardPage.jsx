@@ -78,7 +78,7 @@ export default function AdminScoreDashboardPage() {
             <span className="text-4xl font-black text-emerald-400 tracking-tighter">
               {stats.totalPointsEarned.toLocaleString('vi-VN')}
             </span>
-            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest pb-1">điểm</span>
+            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest pb-1">pts</span>
           </div>
         </div>
 
@@ -93,7 +93,7 @@ export default function AdminScoreDashboardPage() {
             <span className="text-4xl font-black text-blue-400 tracking-tighter">
               {stats.totalPointsHeld.toLocaleString('vi-VN')}
             </span>
-            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest pb-1">điểm</span>
+            <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-widest pb-1">pts</span>
           </div>
         </div>
 

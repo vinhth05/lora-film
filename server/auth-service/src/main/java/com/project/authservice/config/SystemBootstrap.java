@@ -1,5 +1,6 @@
 package com.project.authservice.config;
 
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -20,7 +21,6 @@ import com.project.authservice.enums.AccountStatus;
 import com.project.authservice.repository.AccountRepository;
 import com.project.authservice.repository.PermissionRepository;
 import com.project.authservice.repository.RoleRepository;
-import com.project.authservice.security.SystemPermissionCatalog;
 
 import static com.project.authservice.util.SensitiveDataMasker.maskEmail;
 
@@ -64,23 +64,76 @@ public class SystemBootstrap {
 
     @Transactional
     protected void initializePermissions() {
-        for (SystemPermissionCatalog.Definition definition : SystemPermissionCatalog.definitions()) {
-            permissionRepository.findByCode(definition.code()).ifPresentOrElse(
-                permission -> {
-                    permission.setName(definition.name());
-                    permission.setModule(definition.module());
-                    permission.setDescription(definition.description());
-                    permissionRepository.save(permission);
-                },
+        List<PermissionData> permissions = Arrays.asList(
+            // Authentication
+            new PermissionData("AUTH_LOGIN", "Login to system", "Authentication"),
+            new PermissionData("AUTH_LOGOUT", "Logout of system", "Authentication"),
+            new PermissionData("AUTH_REFRESH_TOKEN", "Refresh access token", "Authentication"),
+            new PermissionData("AUTH_CHANGE_PASSWORD", "Change own password", "Authentication"),
+            new PermissionData("AUTH_FORGOT_PASSWORD", "Forgot password", "Authentication"),
+            new PermissionData("AUTH_RESET_PASSWORD", "Reset password", "Authentication"),
+            new PermissionData("AUTH_VIEW_PROFILE", "View own profile", "Authentication"),
+            new PermissionData("AUTH_UPDATE_PROFILE", "Update own profile", "Authentication"),
+            
+            // Customer Management
+            new PermissionData("CUSTOMER_VIEW", "View customers", "Customer Management"),
+            new PermissionData("CUSTOMER_CREATE", "Create customer", "Customer Management"),
+            new PermissionData("CUSTOMER_UPDATE", "Update customer", "Customer Management"),
+            new PermissionData("CUSTOMER_DELETE", "Delete customer", "Customer Management"),
+            
+            // Employee Management
+            new PermissionData("EMPLOYEE_VIEW", "View employees", "Employee Management"),
+            new PermissionData("EMPLOYEE_CREATE", "Create employee", "Employee Management"),
+            new PermissionData("EMPLOYEE_UPDATE", "Update employee", "Employee Management"),
+            new PermissionData("EMPLOYEE_DELETE", "Delete employee", "Employee Management"),
+            new PermissionData("EMPLOYEE_ASSIGN_POSITION", "Assign employee position", "Employee Management"),
+            
+            // Department Management
+            new PermissionData("DEPARTMENT_VIEW", "View departments", "Department Management"),
+            new PermissionData("DEPARTMENT_CREATE", "Create department", "Department Management"),
+            new PermissionData("DEPARTMENT_UPDATE", "Update department", "Department Management"),
+            new PermissionData("DEPARTMENT_DELETE", "Delete department", "Department Management"),
+            
+            // Position Management
+            new PermissionData("POSITION_VIEW", "View positions", "Position Management"),
+            new PermissionData("POSITION_CREATE", "Create position", "Position Management"),
+            new PermissionData("POSITION_UPDATE", "Update position", "Position Management"),
+            new PermissionData("POSITION_DELETE", "Delete position", "Position Management"),
+            
+            // Payroll Management
+            new PermissionData("PAYROLL_VIEW", "View payroll", "Payroll Management"),
+            new PermissionData("PAYROLL_CREATE", "Create payroll", "Payroll Management"),
+            new PermissionData("PAYROLL_UPDATE", "Update payroll", "Payroll Management"),
+            new PermissionData("PAYROLL_DELETE", "Delete payroll", "Payroll Management"),
+            new PermissionData("PAYROLL_APPROVE", "Approve payroll", "Payroll Management"),
+            
+            // Dashboard
+            new PermissionData("DASHBOARD_VIEW", "View dashboard", "Dashboard"),
+            
+            // System Administration
+            new PermissionData("ROLE_VIEW", "View roles", "System Administration"),
+            new PermissionData("ROLE_CREATE", "Create role", "System Administration"),
+            new PermissionData("ROLE_UPDATE", "Update role", "System Administration"),
+            new PermissionData("ROLE_DELETE", "Delete role", "System Administration"),
+            new PermissionData("PERMISSION_VIEW", "View permissions", "System Administration"),
+            new PermissionData("PERMISSION_CREATE", "Create permission", "System Administration"),
+            new PermissionData("PERMISSION_UPDATE", "Update permission", "System Administration"),
+            new PermissionData("PERMISSION_DELETE", "Delete permission", "System Administration"),
+            new PermissionData("SYSTEM_CONFIGURATION", "Manage system configuration", "System Administration")
+        );
+
+        for (PermissionData pd : permissions) {
+            permissionRepository.findByCode(pd.code).ifPresentOrElse(
+                p -> log.debug("Permission {} already exists.", pd.code),
                 () -> {
                     Permission p = Permission.builder()
-                        .code(definition.code())
-                        .name(definition.name())
-                        .module(definition.module())
-                        .description(definition.description())
+                        .code(pd.code)
+                        .name(pd.name)
+                        .module(pd.module)
+                        .description(pd.name)
                         .build();
                     permissionRepository.save(p);
-                    log.info("Created new permission: {}", definition.code());
+                    log.info("Created new permission: {}", pd.code);
                 }
             );
         }
@@ -91,31 +144,24 @@ public class SystemBootstrap {
         List<Permission> allPermissions = permissionRepository.findAll();
         
         Set<Permission> customerPermissions = allPermissions.stream()
-            .filter(p -> Set.of(
+            .filter(p -> Arrays.asList(
                 "AUTH_LOGIN", "AUTH_LOGOUT", "AUTH_REFRESH_TOKEN", 
                 "AUTH_VIEW_PROFILE", "AUTH_UPDATE_PROFILE", "AUTH_CHANGE_PASSWORD"
             ).contains(p.getCode()))
             .collect(Collectors.toSet());
 
-        synchronizeSystemRole("ADMIN", "Administrator", new HashSet<>(allPermissions));
-        synchronizeSystemRole("EMPLOYEE", "Employee", new HashSet<>());
-        synchronizeSystemRole("CUSTOMER", "Customer", customerPermissions);
-        grantPermissionsIfRoleExists("ACCOUNTANT", allPermissions.stream()
-                .filter(permission -> "PERM_VIEW_FINANCE".equals(permission.getCode()))
-                .collect(Collectors.toSet()));
+        createRoleIfNotExists("ADMIN", "Administrator", new HashSet<>(allPermissions));
+        createRoleIfNotExists("EMPLOYEE", "Employee", new HashSet<>()); // Base employee, gets more via position
+        createRoleIfNotExists("CUSTOMER", "Customer", customerPermissions);
     }
 
-    private void synchronizeSystemRole(String code, String name, Set<Permission> permissions) {
+    private void createRoleIfNotExists(String code, String name, Set<Permission> permissions) {
         roleRepository.findByCode(code).ifPresentOrElse(
-            role -> {
-                role.setPermissions(new HashSet<>(permissions));
-                roleRepository.save(role);
-                log.debug("Synchronized protected role {}.", code);
-            },
+            r -> log.debug("Role {} already exists.", code),
             () -> {
                 Role r = Role.builder()
                     .code(code)
-                    .roleName(code)
+                    .roleName(code) // Repository searches by roleName
                     .description(name)
                     .permissions(permissions)
                     .build();
@@ -123,17 +169,6 @@ public class SystemBootstrap {
                 log.info("Created new role: {}", code);
             }
         );
-    }
-
-    private void grantPermissionsIfRoleExists(String code, Set<Permission> permissions) {
-        roleRepository.findByCode(code).ifPresent(role -> {
-            Set<Permission> updated = new HashSet<>(role.getPermissions());
-            if (updated.addAll(permissions)) {
-                role.setPermissions(updated);
-                roleRepository.save(role);
-                log.info("Granted deployed permissions to protected role {}.", code);
-            }
-        });
     }
 
     @Transactional
@@ -157,10 +192,21 @@ public class SystemBootstrap {
             .status(AccountStatus.ACTIVE)
             .isEnabled(true)
             .isDeleted(false)
-            .roles(new HashSet<>(Set.of(adminRole)))
+            .roles(new HashSet<>(Arrays.asList(adminRole)))
             .build();
 
         accountRepository.save(admin);
         log.info("Created default admin account: {}", maskEmail(adminEmail));
+    }
+
+    private static class PermissionData {
+        String code;
+        String name;
+        String module;
+        PermissionData(String code, String name, String module) {
+            this.code = code;
+            this.name = name;
+            this.module = module;
+        }
     }
 }

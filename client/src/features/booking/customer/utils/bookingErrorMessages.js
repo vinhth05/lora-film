@@ -29,7 +29,6 @@ const BOOKING_ERROR_MESSAGES = {
   ORDER_NOT_MODIFIABLE: 'Đơn bắp nước không còn cho phép thay đổi.',
   DUPLICATE_REQUEST: 'Yêu cầu đang được xử lý. Vui lòng chờ trong giây lát.',
   PAYMENT_SERVICE_HANDOFF_REQUIRED: 'Hệ thống thanh toán chưa sẵn sàng. Vui lòng thử lại sau.',
-  PROMOTION_REJECTED: 'Hệ thống chốt giá và khuyến mãi đang tạm thời gián đoạn. Vui lòng thử lại.',
   CONFIRM_VIA_PAYMENT_RESULT_REQUIRED: 'Đơn chỉ được xác nhận từ kết quả hợp lệ của hệ thống thanh toán.',
   REFUND_VIA_PAYMENT_RESULT_REQUIRED: 'Hoàn tiền chỉ được ghi nhận từ kết quả hợp lệ của hệ thống thanh toán.',
   BOOKING_EXPIRY_SYSTEM_OWNED: 'Trạng thái hết hạn được hệ thống tự động quản lý theo thời hạn giữ ghế.',

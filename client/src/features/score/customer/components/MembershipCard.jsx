@@ -3,7 +3,7 @@ import { Award, ShieldCheck, Sparkles, TrendingUp, Lock } from 'lucide-react';
 export default function MembershipCard({ scoreData, user }) {
   const currentTier = scoreData?.currentTier || {
     tierCode: 'SILVER',
-    tierName: 'Thành viên Bạc',
+    tierName: 'Silver Member',
     earningRate: 0.05
   };
 
@@ -90,7 +90,7 @@ export default function MembershipCard({ scoreData, user }) {
             <span className="text-5xl md:text-6xl font-black tracking-tighter text-white drop-shadow-lg">
               {currentPoints.toLocaleString('vi-VN')}
             </span>
-            <span className="text-sm font-bold text-zinc-400 uppercase tracking-widest pb-1.5">ĐIỂM</span>
+            <span className="text-sm font-bold text-zinc-400 uppercase tracking-widest pb-1.5">PTS</span>
           </div>
         </div>
 
@@ -121,7 +121,7 @@ export default function MembershipCard({ scoreData, user }) {
           <span className="tracking-wide">Thành viên chính thức</span>
         </div>
         <div className="uppercase tracking-widest font-black text-white/90">
-          {user?.fullName || 'THÀNH VIÊN LORA'}
+          {user?.fullName || 'LORA MEMBER'}
         </div>
       </div>
     </div>

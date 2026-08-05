@@ -136,7 +136,7 @@ export default function AdminMembershipTiersPage() {
                       {tier.tierName}
                     </td>
                     <td className="py-4 px-4 text-right font-black text-white whitespace-nowrap tracking-wider">
-                      {(tier.minAccumulatedPoints || 0).toLocaleString('vi-VN')} <span className="text-[9px] text-zinc-500 uppercase tracking-widest ml-0.5">điểm</span>
+                      {(tier.minAccumulatedPoints || 0).toLocaleString('vi-VN')} <span className="text-[9px] text-zinc-500 uppercase tracking-widest ml-0.5">pts</span>
                     </td>
                     <td className="py-4 px-4 text-right font-black text-emerald-400 whitespace-nowrap tracking-wide">
                       {Math.round((tier.earningRate || 0.05) * 100)}%

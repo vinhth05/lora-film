@@ -7,8 +7,7 @@ import {
   Home,
   User,
   DollarSign,
-  Banknote,
-  Popcorn
+  Banknote
 } from 'lucide-react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
 
@@ -21,30 +20,23 @@ const EMPLOYEE_MENUS = [
     permission: 'PAYROLL_VIEW'
   },
   {
-    id: 'ticket-sales',
-    path: '/employee/ticket-sales',
-    label: 'Bán vé tại quầy',
+    id: 'pos',
+    path: '/employee/pos',
+    label: 'Đặt Vé Tại Quầy',
     icon: Ticket,
-    permission: 'PERM_POS_ACCESS'
-  },
-  {
-    id: 'concessions',
-    path: '/employee/concessions',
-    label: 'Bán bắp nước',
-    icon: Popcorn,
     permission: 'PERM_POS_ACCESS'
   },
   {
     id: 'cash-payment',
     path: '/employee/payments/cash',
-    label: 'Thu tiền tại quầy',
+    label: 'Thu Tiền Tại Quầy',
     icon: Banknote,
     permission: null
   },
   {
     id: 'checkin',
     path: '/employee/checkin',
-    label: 'Soát vé vào cửa',
+    label: 'Kiểm Tra Vé',
     icon: CheckSquare,
     permission: 'PERM_CHECKIN'
   },
@@ -76,14 +68,13 @@ export default function EmployeeLayout() {
 
   const activeTab = (() => {
     const path = location.pathname;
-    if (path.endsWith('/pos') || path.endsWith('/ticket-sales')) return 'ticket-sales';
-    if (path.endsWith('/concessions')) return 'concessions';
+    if (path.endsWith('/pos')) return 'pos';
     if (path.endsWith('/checkin')) return 'checkin';
     if (path.endsWith('/schedules')) return 'schedules';
     if (path.endsWith('/payroll')) return 'payroll';
     if (path.endsWith('/dashboard')) return 'dashboard';
-    if (path.includes('/payments/')) return 'cash-payment';
-    return 'ticket-sales';
+    if (path.includes('/payments/cash')) return 'cash-payment';
+    return 'pos';
   })();
 
   return (
@@ -110,7 +101,9 @@ export default function EmployeeLayout() {
           {/* Navigation Links List */}
           <nav className="p-4 space-y-1">
             {EMPLOYEE_MENUS.map((menu) => {
+              // ROOT_ACCESS implies all permissions, or check explicit permission
               const hasPerm = !menu.permission ||
+                              user?.permissions?.includes('PERM_ROOT_ACCESS') ||
                               user?.permissions?.includes(menu.permission) ||
                               // Fallback if permissions aren't properly configured yet
                               !user?.permissions || user.permissions.length === 0;

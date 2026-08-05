@@ -4,7 +4,6 @@ import { PageLoader, ProtectedRoute } from '@/components/common/RouteGuards';
 
 const PaymentReturnPage = lazy(() => import('./customer/pages/PaymentReturnPage'));
 const EmployeeCashPaymentPage = lazy(() => import('./employee/pages/EmployeeCashPaymentPage'));
-const EmployeeQrPaymentPage = lazy(() => import('./employee/pages/EmployeeQrPaymentPage'));
 const AdminPaymentsPage = lazy(() => import('./admin/pages/AdminPaymentsPage'));
 const AdminPaymentDetailPage = lazy(() => import('./admin/pages/AdminPaymentDetailPage'));
 
@@ -30,7 +29,6 @@ export const customerPaymentRoutes = [
 
 export const employeePaymentRoutes = [
   { path: 'payments/cash', element: lazyPage(EmployeeCashPaymentPage) },
-  { path: 'payments/qr', element: lazyPage(EmployeeQrPaymentPage) },
 ];
 
 export const adminPaymentRoutes = [

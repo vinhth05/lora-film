@@ -24,23 +24,15 @@ public class PermissionDto {
     @Size(max = 255, message = "Description must not exceed 255 characters")
     private String description;
 
-    private boolean systemPermission;
-    private boolean delegable;
-    private String riskLevel;
-
     public PermissionDto() {
     }
 
-    public PermissionDto(Long id, String code, String name, String module, String description,
-                         boolean systemPermission, boolean delegable, String riskLevel) {
+    public PermissionDto(Long id, String code, String name, String module, String description) {
         this.id = id;
         this.code = code;
         this.name = name;
         this.module = module;
         this.description = description;
-        this.systemPermission = systemPermission;
-        this.delegable = delegable;
-        this.riskLevel = riskLevel;
     }
 
     public Long getId() {
@@ -93,30 +85,6 @@ public class PermissionDto {
         this.description = description;
     }
 
-    public boolean isSystemPermission() {
-        return systemPermission;
-    }
-
-    public void setSystemPermission(boolean systemPermission) {
-        this.systemPermission = systemPermission;
-    }
-
-    public boolean isDelegable() {
-        return delegable;
-    }
-
-    public void setDelegable(boolean delegable) {
-        this.delegable = delegable;
-    }
-
-    public String getRiskLevel() {
-        return riskLevel;
-    }
-
-    public void setRiskLevel(String riskLevel) {
-        this.riskLevel = riskLevel;
-    }
-
     public static PermissionDtoBuilder builder() {
         return new PermissionDtoBuilder();
     }
@@ -127,9 +95,6 @@ public class PermissionDto {
         private String name;
         private String module;
         private String description;
-        private boolean systemPermission;
-        private boolean delegable;
-        private String riskLevel;
 
         public PermissionDtoBuilder id(Long id) {
             this.id = id;
@@ -161,24 +126,8 @@ public class PermissionDto {
             return this;
         }
 
-        public PermissionDtoBuilder systemPermission(boolean systemPermission) {
-            this.systemPermission = systemPermission;
-            return this;
-        }
-
-        public PermissionDtoBuilder delegable(boolean delegable) {
-            this.delegable = delegable;
-            return this;
-        }
-
-        public PermissionDtoBuilder riskLevel(String riskLevel) {
-            this.riskLevel = riskLevel;
-            return this;
-        }
-
         public PermissionDto build() {
-            return new PermissionDto(id, code, name, module, description,
-                    systemPermission, delegable, riskLevel);
+            return new PermissionDto(id, code, name, module, description);
         }
     }
 }

@@ -356,7 +356,7 @@ export default function ConcessionCatalogFormModal({
                 <span>
                   <span className="block text-xs font-black text-white">Hiển thị cho khách đặt</span>
                   <span className="mt-1 block text-[11px] leading-4 text-zinc-500">
-                    Chỉ sản phẩm hoạt động và được phép bán mới xuất hiện ở bước thanh toán.
+                    Chỉ sản phẩm hoạt động và được phép bán mới xuất hiện ở checkout.
                   </span>
                 </span>
               </label>

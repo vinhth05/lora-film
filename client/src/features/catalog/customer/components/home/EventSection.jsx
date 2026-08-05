@@ -103,7 +103,7 @@ export default function EventSection() {
         <div className="flex flex-wrap items-end justify-between gap-3 border-b border-zinc-800 pb-4">
           <div>
             <div className="flex items-center gap-2 text-[10px] font-black uppercase text-emerald-400">
-              <Gift className="h-4 w-4" /> Phiếu ưu đãi sự kiện
+              <Gift className="h-4 w-4" /> Voucher sự kiện
             </div>
             <h2 className="mt-2 text-lg font-black uppercase text-white md:text-xl">
               Nhận ưu đãi đang diễn ra
@@ -144,7 +144,7 @@ export default function EventSection() {
           <div className="flex min-h-64 flex-col items-center justify-center border-b border-zinc-900 text-center">
             <TicketPercent className="h-9 w-9 text-zinc-800" />
             <p className="mt-3 text-sm font-black text-zinc-400">
-              Chưa có phiếu ưu đãi sự kiện đang mở
+              Chưa có voucher sự kiện đang mở
             </p>
             <p className="mt-1 text-xs text-zinc-600">
               Ưu đãi mới sẽ xuất hiện tại đây khi chiến dịch được kích hoạt.
@@ -178,7 +178,7 @@ export default function EventSection() {
                     </span>
                   </div>
                   <h3 className="mt-5 break-words text-base font-black text-white">
-                    {promotion.name || "Ưu đãi LoraFilm"}
+                    {promotion.name || "Voucher LoraFilm"}
                   </h3>
                   <p className="mt-2 text-xl font-black text-emerald-400">
                     {voucherDiscountSummary(promotion)}

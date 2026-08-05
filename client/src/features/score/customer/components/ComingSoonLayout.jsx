@@ -5,7 +5,7 @@ export default function ComingSoonLayout() {
     {
       icon: <Gift className="h-6 w-6 text-brand-orange" />,
       title: "Đổi điểm nhận ưu đãi",
-      desc: "Sử dụng điểm tích lũy để thanh toán trực tiếp hoặc đổi lấy các ưu đãi độc quyền cho lần xem phim tiếp theo.",
+      desc: "Sử dụng điểm tích lũy để thanh toán trực tiếp hoặc đổi lấy các voucher giảm giá độc quyền cho tour tiếp theo.",
       badge: "Sắp ra mắt trong Giai đoạn 2"
     },
     {

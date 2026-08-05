@@ -111,7 +111,7 @@ export default function MovieOverviewTab({ movie, onUpdate }) {
           Thông tin kỹ thuật
         </summary>
         <div className="border-t border-zinc-800 px-4 py-3 text-xs text-zinc-600">
-          <span className="mr-2">Đường dẫn:</span>
+          <span className="mr-2">Slug:</span>
           <code>{movie.slug || movie.activeSlug || 'Chưa có'}</code>
         </div>
       </details>

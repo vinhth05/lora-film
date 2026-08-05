@@ -12,7 +12,6 @@ export const createEmployeeAccount = async (payload) =>
   data(await apiClient.post('/api/accounts/employee', payload));
 
 export const getRoles = async () => data(await apiClient.get('/api/roles'));
-export const getRoleOptions = async () => data(await apiClient.get('/api/roles/options'));
 export const getRole = async (id) => data(await apiClient.get(`/api/roles/${id}`));
 export const createRole = async (payload) => data(await apiClient.post('/api/roles', payload));
 export const updateRole = async (id, payload) => data(await apiClient.put(`/api/roles/${id}`, payload));

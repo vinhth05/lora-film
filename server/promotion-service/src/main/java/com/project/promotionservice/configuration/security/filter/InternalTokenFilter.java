@@ -8,7 +8,6 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.springframework.core.env.Environment;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -36,31 +35,13 @@ public class InternalTokenFilter extends OncePerRequestFilter {
 
     public InternalTokenFilter(
             ObjectMapper objectMapper,
-            Environment environment,
             @Value("${app.internal-auth.booking-service-token:}") String bookingServiceToken,
             @Value("${app.internal-auth.payment-service-token:}") String paymentServiceToken,
             @Value("${app.internal-auth.operations-service-token:}") String operationsServiceToken) {
         this.objectMapper = objectMapper;
-        
-        boolean isProduction = java.util.Arrays.asList(environment.getActiveProfiles()).contains("prod");
-        
-        String normBooking = normalizeSecret(bookingServiceToken);
-        if (normBooking == null && !isProduction) {
-            normBooking = "booking-service-local-token";
-        }
-        this.bookingServiceToken = normBooking;
-
-        String normPayment = normalizeSecret(paymentServiceToken);
-        if (normPayment == null && !isProduction) {
-            normPayment = "payment-service-local-token";
-        }
-        this.paymentServiceToken = normPayment;
-
-        String normOps = normalizeSecret(operationsServiceToken);
-        if (normOps == null && !isProduction) {
-            normOps = "operations-service-local-token";
-        }
-        this.operationsServiceToken = normOps;
+        this.bookingServiceToken = normalizeSecret(bookingServiceToken);
+        this.paymentServiceToken = normalizeSecret(paymentServiceToken);
+        this.operationsServiceToken = normalizeSecret(operationsServiceToken);
     }
 
     @PostConstruct

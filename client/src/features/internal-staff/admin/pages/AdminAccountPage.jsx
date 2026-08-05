@@ -1,15 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { getAccounts, updateAccountStatus, updateAccountRole, getRoleOptions } from '../services/authAdminService';
+import { getAccounts, updateAccountStatus, updateAccountRole, getRoles } from '../services/authAdminService';
 import { AsyncState, Input, Select, StatusBadge } from '@/components/common/ui/uiKit';
-import useAdminAccess from '../hooks/useAdminAccess';
-import { useAuth } from '@/contexts/AuthContext';
 
 export default function AdminAccountPage() {
-  const can = useAdminAccess();
-  const { accountId } = useAuth();
-  const canAssignRoles = can('ACCOUNT_ROLE_ASSIGN');
-  const canUpdateStatus = can('ACCOUNT_STATUS_UPDATE');
   const [query, setQuery] = useState({ keyword: '', roleId: '', status: '', page: 0, size: 10 });
   const [accounts, setAccounts] = useState({ content: [], totalPages: 0, totalElements: 0 });
   const [roles, setRoles] = useState([]);
@@ -30,7 +24,7 @@ export default function AdminAccountPage() {
           page: query.page,
           size: query.size
         }),
-        getRoleOptions()
+        getRoles()
       ]);
       setAccounts(accountData || { content: [], totalPages: 0, totalElements: 0 });
       setRoles(roleData || []);
@@ -145,23 +139,16 @@ export default function AdminAccountPage() {
                       aria-label={`Vai trò của ${account.email}`}
                       className="rounded bg-zinc-800 px-2 py-1 text-xs text-brand-orange focus:outline-none focus:ring-1 focus:ring-brand-orange disabled:opacity-50"
                       value={account.role?.id || ''}
-                      disabled={!canAssignRoles || Number(accountId) === Number(account.id)
-                        || updatingId === account.id || account.status === 'DELETED'}
+                      disabled={updatingId === account.id || account.status === 'DELETED'}
                       onChange={(event) => handleRoleChange(account.id, event.target.value)}
                     >
                       <option value="" disabled>Chọn vai trò</option>
-                      {roles.map((role) => (
-                        <option key={role.id} value={role.id} disabled={!role.assignable}>
-                          {role.name}{role.systemRole ? ' · Hệ thống' : ''}
-                        </option>
-                      ))}
+                      {roles.map((role) => <option key={role.id} value={role.id}>{role.name}</option>)}
                     </select>
                   </td>
                   <td className="p-4"><StatusBadge status={account.status} /></td>
                   <td className="p-4 text-right">
-                    {!canUpdateStatus || Number(accountId) === Number(account.id) ? (
-                      <span className="text-xs text-zinc-600">Chỉ xem</span>
-                    ) : account.status === 'LOCKED' ? (
+                    {account.status === 'LOCKED' ? (
                       <button
                         type="button"
                         disabled={updatingId === account.id}

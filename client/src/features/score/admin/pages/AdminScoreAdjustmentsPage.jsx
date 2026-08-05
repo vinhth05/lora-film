@@ -46,7 +46,7 @@ export default function AdminScoreAdjustmentsPage() {
   const handleAdjustSubmit = async (e) => {
     e.preventDefault();
     if (!searchUserId || !adjPoints || !adjReason) {
-      showNotify('Vui lòng điền đầy đủ mã khách hàng, số điểm và lý do', 'error');
+      showNotify('Vui lòng điền đầy đủ User ID, số điểm và lý do', 'error');
       return;
     }
     try {
@@ -72,7 +72,7 @@ export default function AdminScoreAdjustmentsPage() {
   const handleReverseSubmit = async (e) => {
     e.preventDefault();
     if (!searchUserId || !revHistoryId || !revReason) {
-      showNotify('Vui lòng điền đầy đủ mã khách hàng, mã giao dịch và lý do đảo giao dịch', 'error');
+      showNotify('Vui lòng điền đầy đủ User ID, History ID và lý do đảo giao dịch', 'error');
       return;
     }
     try {
@@ -126,7 +126,7 @@ export default function AdminScoreAdjustmentsPage() {
         <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-4 items-end">
           <div className="flex-1 w-full">
             <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-2">
-              Mã khách hàng
+              ID Khách Hàng (User ID)
             </label>
             <div className="relative">
               <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500" />
@@ -134,7 +134,7 @@ export default function AdminScoreAdjustmentsPage() {
                 type="number"
                 value={searchUserId}
                 onChange={(e) => setSearchUserId(e.target.value)}
-                placeholder="Nhập mã khách hàng..."
+                placeholder="Nhập ID khách hàng..."
                 className="w-full bg-black/20 border border-zinc-800/80 rounded-2xl pl-12 pr-4 py-3.5 text-xs text-white placeholder-zinc-600 focus:outline-none focus:border-brand-orange/50 transition-colors font-mono font-bold shadow-inner"
               />
             </div>
@@ -308,7 +308,7 @@ export default function AdminScoreAdjustmentsPage() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             <div>
               <label className="block text-[10px] font-black uppercase tracking-widest text-zinc-500 mb-3">
-                Mã giao dịch cần đảo <span className="text-red-400">*</span>
+                ID Giao dịch cần đảo (History ID) <span className="text-red-400">*</span>
               </label>
               <input
                 type="number"
@@ -372,7 +372,7 @@ export default function AdminScoreAdjustmentsPage() {
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-zinc-800/50 text-[10px] font-black tracking-widest text-zinc-500 uppercase">
-                  <th className="py-4 px-4">Mã</th>
+                  <th className="py-4 px-4">ID</th>
                   <th className="py-4 px-4">Thời gian</th>
                   <th className="py-4 px-4">Loại GD</th>
                   <th className="py-4 px-4 text-right">Biến động</th>

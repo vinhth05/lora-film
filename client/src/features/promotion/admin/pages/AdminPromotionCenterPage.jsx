@@ -71,18 +71,18 @@ const labels = {
   EXPIRED: "Hết hạn",
   PASSED: "Đạt pháp lý",
   FAILED: "Không đạt",
-  AUTO: "Ưu đãi hệ thống",
-  VOUCHER: "Phiếu ưu đãi sự kiện",
-  COUPON: "Mã ưu đãi theo khách",
+  AUTO: "Voucher hệ thống",
+  VOUCHER: "Voucher sự kiện",
+  COUPON: "Coupon theo khách",
   PERCENTAGE: "Giảm phần trăm",
   FIXED_AMOUNT: "Giảm số tiền",
   FULL_DISCOUNT: "Miễn phí toàn bộ",
 };
 
 const promotionTabs = [
-  { key: "system", type: "AUTO", label: "Ưu đãi hệ thống", icon: Globe2 },
-  { key: "event", type: "VOUCHER", label: "Phiếu ưu đãi sự kiện", icon: Gift },
-  { key: "coupon", type: "COUPON", label: "Mã ưu đãi theo khách", icon: Tag },
+  { key: "system", type: "AUTO", label: "Voucher hệ thống", icon: Globe2 },
+  { key: "event", type: "VOUCHER", label: "Voucher sự kiện", icon: Gift },
+  { key: "coupon", type: "COUPON", label: "Coupon theo khách", icon: Tag },
 ];
 
 const badge = (status) => {
@@ -160,7 +160,7 @@ const campaignActionDescription = (campaign, action) => {
   if (action === "PUBLISH")
     return `${name} sẽ tự chạy theo thời gian hiệu lực. Các promotion thuộc chiến dịch sẽ không được bật thủ công.`;
   if (action === "ACTIVATE")
-    return `${name} cùng các khuyến mãi hợp lệ sẽ được mở để áp dụng khi thanh toán.`;
+    return `${name} cùng các promotion hợp lệ sẽ được mở để áp dụng tại checkout.`;
   if (action === "PAUSE" || action === "KILL_SWITCH")
     return `${name} sẽ ngừng áp dụng ngay cả khi promotion vẫn còn hiệu lực.`;
   return `Bạn đang cập nhật bước ${campaignActionTitle(action).replace("?", "").toLowerCase()} cho ${name}.`;
@@ -356,18 +356,18 @@ export default function AdminPromotionCenterPage() {
     action === "APPROVE"
       ? adminPromotionService.approveCampaign(
           campaign.publicId,
-          "Đã phê duyệt tại Trung tâm khuyến mãi",
+          "Approved from Promotion Center",
         )
       : action === "LEGAL"
         ? adminPromotionService.reviewCampaignLegal(
             campaign.publicId,
             "PASSED",
-            "Đã thông qua kiểm tra pháp lý",
+            "Legal review passed",
           )
         : adminPromotionService.transitionCampaign(
             campaign.publicId,
             action,
-            action === "KILL_SWITCH" ? "Người vận hành đã dừng chiến dịch" : undefined,
+            action === "KILL_SWITCH" ? "Stopped by operator" : undefined,
           );
 
   const issueToUsers = async (promotion, userPublicIds) => {
@@ -397,7 +397,7 @@ export default function AdminPromotionCenterPage() {
       <header className="border-b border-zinc-800 bg-zinc-950/80 px-5 py-5 lg:px-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-black text-white">Trung tâm khuyến mãi</h1>
+            <h1 className="text-xl font-black text-white">Promotion Center</h1>
             <p className="mt-1 text-xs text-zinc-500">
               {view === "operations"
                 ? "Giám sát sức khỏe ưu đãi và đối soát phân tán"
@@ -425,7 +425,7 @@ export default function AdminPromotionCenterPage() {
                 ) : (
                   <CalendarClock className="h-4 w-4" />
                 )}
-                {view !== "promotions" ? "Trung tâm khuyến mãi" : "Chiến dịch"}
+                {view !== "promotions" ? "Promotion Center" : "Chiến dịch"}
               </button>
             )}
             {canViewOperations && (
@@ -444,7 +444,7 @@ export default function AdminPromotionCenterPage() {
                 ) : (
                   <Activity className="h-4 w-4" />
                 )}
-                {view === "operations" ? "Trung tâm khuyến mãi" : "Vận hành"}
+                {view === "operations" ? "Promotion Center" : "Vận hành"}
               </button>
             )}
             <button
@@ -594,9 +594,9 @@ export default function AdminPromotionCenterPage() {
           <div className="mb-4 flex items-start gap-2 border-l-2 border-sky-500 bg-sky-500/[0.06] px-3 py-2 text-xs leading-5 text-sky-200">
             <Globe2 className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
-              Loại này không được lưu vào ví cá nhân. Hệ thống khuyến mãi tự xét
-              tất cả ưu đãi đang hoạt động và trả về kết quả tốt nhất khi xem
-              trước tại bước thanh toán.
+              Loại này không được lưu vào ví cá nhân. Promotion Engine tự xét
+              tất cả ưu đãi đang hoạt động và trả kết quả tốt nhất qua API
+              preview checkout.
             </span>
           </div>
         )}
@@ -666,7 +666,7 @@ export default function AdminPromotionCenterPage() {
                   description: `Ưu đãi “${item.name}” sẽ bị xóa khỏi chiến dịch.`,
                   action: () =>
                     adminPromotionService.deletePromotion(item.publicId),
-                  success: "Đã xóa khuyến mãi.",
+                  success: "Đã xóa promotion.",
                   danger: true,
                 })
               }
@@ -741,10 +741,10 @@ export default function AdminPromotionCenterPage() {
                     )
                   : adminPromotionService.createPromotion(payload),
               mode === "edit"
-                ? "Đã cập nhật khuyến mãi."
+                ? "Đã cập nhật promotion."
                 : mode === "clone"
-                  ? "Đã tạo bản sao khuyến mãi."
-                  : "Đã tạo khuyến mãi.",
+                  ? "Đã tạo bản sao promotion."
+                  : "Đã tạo promotion.",
               false,
               true,
             ).then((result) => {
@@ -810,9 +810,9 @@ function EmptyPromotions({ type }) {
 }
 
 const alertLabels = {
-  EXPIRATION_BACKLOG_HIGH: "Lượt giữ chỗ quá hạn tồn đọng vượt ngưỡng",
-  EXPIRATION_OLDEST_AGE_HIGH: "Lượt giữ chỗ quá hạn lâu nhất vượt thời gian cam kết",
-  REVERSAL_RATE_HIGH: "Tần suất hoàn tác trong một giờ tăng cao",
+  EXPIRATION_BACKLOG_HIGH: "Tồn đọng reservation quá hạn vượt ngưỡng",
+  EXPIRATION_OLDEST_AGE_HIGH: "Reservation quá hạn lâu nhất vượt SLA",
+  REVERSAL_RATE_HIGH: "Tần suất reversal trong một giờ tăng cao",
   CAMPAIGN_BUDGET_EXPOSURE_HIGH: "Campaign chạm ngưỡng exposure ngân sách",
 };
 
@@ -837,14 +837,14 @@ function OperationsDashboard({ data, loading }) {
   if (mismatch > 0) alerts.push("RECONCILIATION_MISMATCH");
   const metrics = [
     {
-      label: "Lượt giữ chỗ quá hạn",
+      label: "Reservation quá hạn",
       value: Number(promotion.expirationBacklog || 0).toLocaleString("vi-VN"),
       detail: `Lâu nhất ${durationText(promotion.oldestExpiredAgeSeconds)}`,
       icon: Clock3,
       tone: "text-amber-300 border-amber-500/30",
     },
     {
-      label: "Lượt hoàn tác",
+      label: "Reversal",
       value: Number(promotion.reversalCount || 0).toLocaleString("vi-VN"),
       detail: `${Number(promotion.reversalsLastHour || 0).toLocaleString("vi-VN")} trong 1 giờ`,
       icon: RotateCw,
@@ -853,14 +853,14 @@ function OperationsDashboard({ data, loading }) {
     {
       label: "Ngân sách giữ chỗ",
       value: money(promotion.activeBudgetReserved),
-      detail: "Chiến dịch đang hoạt động",
+      detail: "Campaign đang hoạt động",
       icon: Banknote,
       tone: "text-emerald-300 border-emerald-500/30",
     },
     {
-      label: "Ngân sách có nguy cơ sử dụng",
+      label: "Budget exposure",
       value: money(promotion.activeBudgetExposure),
-      detail: `${Number(promotion.campaignsAtExposureThreshold || 0)} chiến dịch chạm ngưỡng`,
+      detail: `${Number(promotion.campaignsAtExposureThreshold || 0)} campaign chạm ngưỡng`,
       icon: Activity,
       tone: "text-orange-300 border-orange-500/30",
     },
@@ -876,7 +876,7 @@ function OperationsDashboard({ data, loading }) {
   ];
 
   return (
-    <section aria-label="Giám sát vận hành khuyến mãi">
+    <section aria-label="Giám sát vận hành promotion">
       {alerts.length > 0 && (
         <div className="mb-4 border-l-2 border-red-500 bg-red-500/[0.07] px-4 py-3 text-sm text-red-200">
           <div className="flex items-center gap-2 font-bold">
@@ -887,8 +887,8 @@ function OperationsDashboard({ data, loading }) {
             {alerts.map((item) => (
               <span key={item}>
                 {item === "RECONCILIATION_MISMATCH"
-                  ? `${mismatch} đơn đặt vé lệch khuyến mãi`
-                  : alertLabels[item] || "Cảnh báo hệ thống"}
+                  ? `${mismatch} booking lệch promotion`
+                  : alertLabels[item] || item}
               </span>
             ))}
           </div>
@@ -1112,7 +1112,7 @@ function PromotionTable({
             <td className="max-w-xs px-4 py-4">
               <p className="font-bold text-white">{row.name}</p>
               <p className="mt-1 font-mono text-xs text-zinc-500">
-                {row.code || "Không cần mã khi thanh toán"}
+                {row.code || "Không cần mã checkout"}
               </p>
               <p className="mt-2 text-xs font-black text-emerald-400">
                 {voucherDiscountSummary(row)}
@@ -1129,7 +1129,7 @@ function PromotionTable({
                 />
                 <span className="text-[10px] leading-4 text-zinc-500">
                   {row.promotionType === "AUTO"
-                    ? "Tự áp dụng khi thanh toán"
+                    ? "Tự áp dụng tại checkout"
                     : row.publicVisible
                       ? "Khách nhận vào ví"
                       : "Cấp cho khách được chọn"}
@@ -1362,7 +1362,7 @@ function PromotionDetailModal({ record, campaigns, onClose, onEdit, onIssue }) {
   )?.item;
   const model = promotionModelFor(promotion.promotionType);
   const campaignStatus = campaign?.status
-    ? labels[campaign.status] || "Chưa xác định"
+    ? labels[campaign.status] || campaign.status
     : "Chưa tải";
   const actualStatus = effectivePromotionStatus(promotion, campaign);
 
@@ -1454,7 +1454,7 @@ function PromotionDetailModal({ record, campaigns, onClose, onEdit, onIssue }) {
         )}
         {error && (
           <div className="rounded-lg border border-amber-500/20 bg-amber-500/[0.06] px-3 py-2 text-xs leading-5 text-amber-200">
-            Không thể tải lại chi tiết mới nhất. Đang hiển thị dữ liệu trên danh
+            Không thể tải lại detail mới nhất. Đang hiển thị dữ liệu trên danh
             sách.
           </div>
         )}
@@ -1469,7 +1469,7 @@ function PromotionDetailModal({ record, campaigns, onClose, onEdit, onIssue }) {
                 {promotion.name}
               </h3>
               <p className="mt-2 font-mono text-xs font-bold text-amber-200">
-                {promotion.code || "Không cần mã khi thanh toán"}
+                {promotion.code || "Không cần mã checkout"}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -1517,7 +1517,7 @@ function PromotionDetailModal({ record, campaigns, onClose, onEdit, onIssue }) {
           <DetailItem label="Cơ chế">
             <span>
               {promotion.promotionType === "AUTO"
-                ? "Khách chọn khi thanh toán"
+                ? "Khách chọn tại checkout"
                 : promotion.promotionType === "COUPON"
                   ? "Cấp mã qua thông báo"
                   : "Khách nhận vào ví"}
@@ -2405,7 +2405,7 @@ function PromotionModal({
       return false;
     }
     if (target === 0 && type === "VOUCHER" && !form.code.trim()) {
-      setFormError("Hãy nhập mã phân phối cho phiếu ưu đãi.");
+      setFormError("Hãy nhập mã phân phối cho voucher.");
       return false;
     }
     if (
@@ -2532,10 +2532,9 @@ function PromotionModal({
     } catch (error) {
       setSaveConfirm(null);
       const friendlyError = errorText(error);
-      const technicalData = error?.technicalData || error?.response?.data || {};
       const backendMessage = String(
-        technicalData?.message ||
-          technicalData?.error?.message ||
+        error?.response?.data?.message ||
+          error?.response?.data?.error?.message ||
           "",
       );
       const campaignLocked =
@@ -2655,7 +2654,7 @@ function PromotionModal({
                 hint={
                   currentCampaign
                     ? `Hiệu lực: ${dateTime(currentCampaign.startAt)} đến ${dateTime(currentCampaign.endAt)}`
-                    : "Chỉ chiến dịch bản nháp mới có thể cấu hình khuyến mãi."
+                    : "Chỉ campaign bản nháp có thể cấu hình promotion."
                 }
               >
                 <CampaignPicker
@@ -2695,8 +2694,8 @@ function PromotionModal({
                     type === "AUTO"
                       ? "Giảm giá thành viên tháng 8"
                       : type === "VOUCHER"
-                        ? "Phiếu ưu đãi lễ hội điện ảnh"
-                        : "Mã ưu đãi tri ân khách hàng"
+                        ? "Voucher lễ hội điện ảnh"
+                        : "Coupon tri ân khách hàng"
                   }
                   className={fieldClass}
                 />
@@ -2704,7 +2703,7 @@ function PromotionModal({
               <Field label="Mã phân phối" required={type === "VOUCHER"}>
                 {type === "AUTO" ? (
                   <div className="flex h-10 items-center text-xs font-bold text-zinc-500">
-                    Không cần mã, khách chọn khi thanh toán
+                    Không cần mã, khách chọn tại checkout
                   </div>
                 ) : type === "COUPON" ? (
                   <div className="flex h-10 items-center rounded-lg border border-zinc-800 bg-zinc-950 px-3 font-mono text-xs font-bold text-amber-200">
@@ -2831,8 +2830,8 @@ function PromotionModal({
             <div className="grid gap-4">
               <p className="text-xs leading-5 text-zinc-400">
                 Thiết lập phạm vi chỉ áp dụng cho phim hoặc rạp cụ thể. Các lựa
-                chọn dùng mã công khai và được hệ thống kiểm tra lại khi
-                thanh toán.
+                chọn dùng mã công khai và được kiểm tra lại bởi backend khi
+                checkout.
               </p>
               <div className="grid gap-4 md:grid-cols-2">
                 <EntityScopePicker
@@ -2972,9 +2971,9 @@ function PromotionModal({
                   Tự động theo chiến dịch
                 </p>
                 <p className="mt-1 text-xs leading-5 text-zinc-400">
-                  Khuyến mãi được tạo ở trạng thái bản nháp. Khi chiến dịch được
+                  Promotion được tạo ở trạng thái bản nháp. Khi campaign được
                   duyệt và đến thời gian chạy, hệ thống tự kích hoạt các
-                  khuyến mãi hợp lệ. Không có nút bật/tắt từng khuyến mãi.
+                  promotion hợp lệ. Không có nút bật/tắt từng promotion.
                 </p>
               </div>
               <div className="rounded-lg border border-zinc-800 bg-zinc-950/50 p-3 md:col-span-2">
@@ -3018,14 +3017,14 @@ function PromotionModal({
                 <div className="min-w-0 flex-1">
                   <p className="text-base font-black text-white">
                     {editing
-                      ? "Xác nhận lưu thay đổi khuyến mãi?"
+                      ? "Xác nhận lưu thay đổi promotion?"
                       : cloning
-                        ? "Xác nhận tạo bản sao khuyến mãi?"
-                        : "Xác nhận tạo khuyến mãi mới?"}
+                        ? "Xác nhận tạo bản sao promotion?"
+                        : "Xác nhận tạo promotion mới?"}
                   </p>
                   <p className="mt-2 text-xs leading-5 text-zinc-400">
-                    Khuyến mãi “{saveConfirm.name}” sẽ được lưu ở trạng thái bản
-                    nháp và chỉ chạy theo vòng đời của chiến dịch.
+                    Promotion “{saveConfirm.name}” sẽ được lưu ở trạng thái bản
+                    nháp và chỉ chạy theo lifecycle của chiến dịch.
                   </p>
                   <div className="mt-3 rounded-lg border border-zinc-800 bg-zinc-950/60 px-3 py-2 text-[11px] leading-5 text-zinc-400">
                     <p>
@@ -3110,7 +3109,7 @@ function PromotionModal({
                   ? "Lưu thay đổi"
                   : cloning
                     ? "Tạo bản sao"
-                    : "Tạo khuyến mãi"}
+                    : "Tạo promotion"}
               </button>
             )}
           </div>
@@ -3204,8 +3203,8 @@ function IssueModal({ promotion, busy, onClose, onIssue }) {
           </h3>
           <p className="mt-2 text-sm text-zinc-400">
             {promotion.promotionType === "COUPON"
-              ? `Đã cấp mã ưu đãi và gửi thông báo cho ${result?.issuedCount || 0} khách hàng.`
-              : `Đã thêm ưu đãi vào ví của ${result?.issuedCount || 0} khách hàng.`}{" "}
+              ? `Đã cấp coupon và gửi thông báo cho ${result?.issuedCount || 0} khách hàng.`
+              : `Đã thêm voucher vào ví của ${result?.issuedCount || 0} khách hàng.`}{" "}
             {result?.alreadyOwnedCount || 0} khách đã sở hữu trước đó.
           </p>
           <button
@@ -3222,7 +3221,7 @@ function IssueModal({ promotion, busy, onClose, onIssue }) {
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>
               API hiện chỉ hỗ trợ tối đa 1.000 tài khoản mỗi lần và chưa có thao
-              tác “tất cả người dùng”. Mã ưu đãi được cấp riêng, không xuất hiện
+              tác “tất cả người dùng”. Coupon được cấp riêng, không xuất hiện
               trong ví và mã sẽ được gửi vào thông báo hệ thống của khách hàng.
             </span>
           </div>
@@ -3232,7 +3231,7 @@ function IssueModal({ promotion, busy, onClose, onIssue }) {
                 Xác nhận danh sách nhận
               </h3>
               <p className="mt-1 text-xs text-zinc-500">
-                Mã ưu đãi{" "}
+                Coupon{" "}
                 <span className="font-mono text-amber-300">
                   {promotion.code}
                 </span>{" "}
@@ -3308,7 +3307,7 @@ function IssueModal({ promotion, busy, onClose, onIssue }) {
                   <button
                     type="button"
                     disabled
-                    title="Hệ thống chưa hỗ trợ cấp cho toàn bộ người dùng"
+                    title="Backend chưa hỗ trợ cấp cho toàn bộ người dùng"
                     className="cursor-not-allowed font-bold text-zinc-700"
                   >
                     Tất cả người dùng

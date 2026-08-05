@@ -14,10 +14,6 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { getCinemas } from '@/features/catalog/customer/services/movieService';
 import CustomerNotificationBell from '@/features/notifications/customer/components/CustomerNotificationBell';
-import {
-  EMPLOYEE_LANDING_PATH,
-  isFrontlineEmployeeRole
-} from '@/features/auth/employeeLanding';
 
 const dropdownPanelClass =
   'overflow-hidden rounded-2xl border border-zinc-800 bg-zinc-900/95 p-2 shadow-[0_20px_55px_-18px_rgba(0,0,0,0.95)] backdrop-blur-xl';
@@ -431,7 +427,7 @@ export default function Header() {
                             type="button"
                             onClick={() => {
                               setProfileDropdownOpen(false);
-                              navigate(isFrontlineEmployeeRole(normalizedRole) ? EMPLOYEE_LANDING_PATH : '/admin');
+                              navigate(normalizedRole === 'EMPLOYEE' || normalizedRole === 'STAFF' ? '/employee' : '/admin');
                             }}
                             className={`${dropdownItemClass} text-brand-orange`}
                           >

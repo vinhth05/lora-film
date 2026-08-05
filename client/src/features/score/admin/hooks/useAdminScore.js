@@ -51,7 +51,7 @@ export default function useAdminScore() {
       return data;
     } catch (err) {
       if (isMounted.current && err?.name !== 'AbortError') {
-        const msg = err.response?.data?.message || `Không tìm thấy điểm thưởng cho mã tài khoản: ${accountId}`;
+        const msg = err.response?.data?.message || `Không tìm thấy điểm thưởng cho tài khoản ID: ${accountId}`;
         setErrorUserScore(msg);
         setUserScore(null);
       }
@@ -228,7 +228,7 @@ export default function useAdminScore() {
       return data;
     } catch (err) {
       if (isMounted.current && err?.name !== 'AbortError') {
-        const msg = err.response?.data?.message || 'Không thể tải số liệu tổng quan';
+        const msg = err.response?.data?.message || 'Lỗi khi tải thống kê Dashboard';
         setErrorUserScore((prev) => prev || msg);
         console.error('Failed to fetch dashboard stats', err);
       }
