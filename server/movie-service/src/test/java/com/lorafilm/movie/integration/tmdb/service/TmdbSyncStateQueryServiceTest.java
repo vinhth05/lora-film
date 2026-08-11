@@ -36,6 +36,8 @@ class TmdbSyncStateQueryServiceTest {
     @BeforeEach
     void setUp() {
         lenient().when(tmdbProperties.getSyncStaleThresholdSeconds()).thenReturn(300);
+        lenient().when(environment.getProperty("tmdb.scheduler.enabled", Boolean.class, false))
+                .thenReturn(false);
     }
 
     @Test

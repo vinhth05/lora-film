@@ -49,6 +49,7 @@ class AdminMovieSummarySecurityTest {
     @MockBean private TmdbMovieReviewService tmdbMovieReviewService;
     @MockBean private com.lorafilm.movie.movie.service.MovieStatusHistoryService movieStatusHistoryService;
     @MockBean private com.lorafilm.movie.movie.service.MovieLaunchReadinessService movieLaunchReadinessService;
+    @MockBean private com.lorafilm.movie.movie.service.MovieExhibitionPeriodService movieExhibitionPeriodService;
     @MockBean private com.lorafilm.movie.common.security.JwtProvider jwtProvider;
 
     @Test

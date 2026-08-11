@@ -87,10 +87,11 @@ class TmdbMovieReviewServiceTest {
 
         assertEquals("PENDING", review.reviewStatus());
         assertEquals(MovieHealthStatus.READY, review.readiness().getHealthStatus());
-        assertTrue(review.canApprove());
+        assertTrue(review.canApprove(), review.approvalBlockers().toString());
         assertEquals(MovieStatus.UPCOMING, review.approvalTarget());
         assertTrue(review.approvalBlockers().isEmpty());
-        assertTrue(review.scalarDiffs().stream().noneMatch(diff -> diff.changed()));
+        assertTrue(review.scalarDiffs().stream().noneMatch(diff -> diff.changed()),
+                review.scalarDiffs().stream().filter(diff -> diff.changed()).toList().toString());
     }
 
     @Test
@@ -147,6 +148,7 @@ class TmdbMovieReviewServiceTest {
         movie.setDurationMinutes(120);
         movie.setAgeRating(AgeRating.P);
         movie.setReleaseDate(LocalDate.now().plusDays(1));
+        movie.setOriginalReleaseDate(movie.getReleaseDate());
         movie.setCountry("VN");
         return movie;
     }
